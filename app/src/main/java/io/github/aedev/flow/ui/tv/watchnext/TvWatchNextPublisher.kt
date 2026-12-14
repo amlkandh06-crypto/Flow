@@ -1,5 +1,6 @@
 package io.github.aedev.flow.ui.tv.watchnext
 
+import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
 import androidx.tvprovider.media.tv.PreviewChannel
@@ -45,12 +46,21 @@ class TvWatchNextPublisher
                             .setDescription(video.channelName)
                             .setPosterArtUri(Uri.parse(video.thumbnailUrl))
                             .setIntentUri(watchUri(video))
-                            .setDurationMillis(video.duration.coerceAtLeast(0) * MILLIS_PER_SECOND)
+                            .setDurationMillis(video.duration.coerceAtLeast(0) * MILLIS_PER_SECOND_INT)
                             .build()
+                    // Programs go straight to the provider: the helper publishes channels only, and
+                    // the row itself is what the launcher reads.
+                    val resolver = context.contentResolver
                     val known = preferences.getLong(programKey(video.id), NO_PROGRAM)
-                    val replaced = known != NO_PROGRAM && helper.updateProgram(known, program) > 0
+                    val replaced =
+                        known != NO_PROGRAM &&
+                            resolver.update(programUri(known), program.toContentValues(), null, null) > 0
                     if (!replaced) {
-                        preferences.edit().putLong(programKey(video.id), helper.publishProgram(program)).apply()
+                        // insert answers the new row's uri, and its last segment is the program id.
+                        val inserted = resolver.insert(TvContractCompat.PreviewPrograms.CONTENT_URI, program.toContentValues())
+                        inserted?.lastPathSegment?.toLongOrNull()?.let { programId ->
+                            preferences.edit().putLong(programKey(video.id), programId).apply()
+                        }
                     }
                 }
             }
@@ -73,6 +83,8 @@ class TvWatchNextPublisher
 
         private fun channelName(): String = context.getString(R.string.tv_watch_next_channel)
 
+        private fun programUri(programId: Long): Uri = ContentUris.withAppendedId(TvContractCompat.PreviewPrograms.CONTENT_URI, programId)
+
         /** Flow already answers youtube.com links, so the card opens the video in Flow itself. */
         private fun watchUri(video: Video): Uri = Uri.parse("https://www.youtube.com/watch?v=${video.id}")
 
@@ -82,6 +94,6 @@ class TvWatchNextPublisher
             const val PREFERENCES_NAME = "tv_watch_next"
             const val CHANNEL_KEY = "channel_id"
             const val NO_PROGRAM = 0L
-            const val MILLIS_PER_SECOND = 1_000L
+            const val MILLIS_PER_SECOND_INT = 1_000
         }
     }
