@@ -2,6 +2,7 @@ package io.github.aedev.flow.ui.tv.theme
 
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
+import io.github.aedev.flow.ui.components.feedGridLayoutFor
 import org.junit.Test
 
 /**
@@ -53,6 +54,25 @@ class TvDimensTest {
                 .isAtMost(content.dp)
             assertThat(dimens.feedMaxColumns).isAtLeast(1)
         }
+    }
+
+    @Test
+    fun `the tokens give the feed its columns through the real grid`() {
+        fun columnsFor(
+            width: Int,
+            height: Int,
+        ): Int {
+            val dimens = TvDimens.forWindow(width.toFloat(), height.toFloat())
+            val content = width.dp - dimens.railCollapsedWidth - dimens.insetBeyond(16.dp)
+            return feedGridLayoutFor(
+                maxWidth = content,
+                maxAutoColumns = dimens.feedMaxColumns,
+                minCellWidth = dimens.feedCardMinWidth,
+            ).columns
+        }
+        // A 1080p TV canvas and a 4K one, as the TV screens size their grids.
+        assertThat(columnsFor(960, 540)).isEqualTo(4)
+        assertThat(columnsFor(1920, 1080)).isEqualTo(6)
     }
 
     @Test
