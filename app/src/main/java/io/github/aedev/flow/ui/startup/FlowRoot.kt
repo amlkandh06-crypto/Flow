@@ -176,7 +176,7 @@ internal fun FlowRoot(
                                             if (tvCrash != null) {
                                                 TvCrashScreen(tvCrash)
                                             } else {
-                                                runCatching {
+                                                try {
                                                     TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
                                                         FlowTvApp(
                                                             deeplinkVideoId = deeplinkVideoId,
@@ -185,7 +185,7 @@ internal fun FlowRoot(
                                                             startSettings = startSettings,
                                                         )
                                                     }
-                                                }.getOrElse { error ->
+                                                } catch (error: Throwable) {
                                                     SideEffect { TvCrashWatch.record(applicationContext, error) }
                                                     TvCrashScreen(error.stackTraceToString())
                                                 }

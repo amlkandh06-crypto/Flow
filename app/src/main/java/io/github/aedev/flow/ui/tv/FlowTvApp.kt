@@ -19,7 +19,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.compose.rememberNavController
 import io.github.aedev.flow.data.model.Video
@@ -59,17 +61,19 @@ fun FlowTvApp(
     val context = LocalContext.current
     // A hard cast here threw ClassCastException on the first composition whenever the window's
     // context was not the activity itself: a launch that opens and closes with nothing on screen.
-    // The phone's root has always used the safe cast; this one now does too.
-    val activity = context as? ComponentActivity
-    val homeViewModel: HomeViewModel = hiltViewModel(activity)
-    val playerViewModel: VideoPlayerViewModel = hiltViewModel(activity)
-    val musicPlayerViewModel: MusicPlayerViewModel = hiltViewModel(activity)
-    val shellViewModel: TvShellViewModel = hiltViewModel(activity)
+    // The owner is resolved safely instead, and if neither the window nor the composition offers one
+    // the root draws nothing rather than dying.
+    val storeOwner: ViewModelStoreOwner =
+        (context as? ComponentActivity) ?: LocalViewModelStoreOwner.current ?: return
+    val homeViewModel: HomeViewModel = hiltViewModel(storeOwner)
+    val playerViewModel: VideoPlayerViewModel = hiltViewModel(storeOwner)
+    val musicPlayerViewModel: MusicPlayerViewModel = hiltViewModel(storeOwner)
+    val shellViewModel: TvShellViewModel = hiltViewModel(storeOwner)
     val navigation by shellViewModel.navigation.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val activeVideo by GlobalPlayerState.currentVideo.collectAsStateWithLifecycle()
     // The launcher's Watch Next row follows whatever this TV starts playing.
-    val watchNext: TvWatchNextViewModel = hiltViewModel(activity)
+    val watchNext: TvWatchNextViewModel = hiltViewModel(storeOwner)
     LaunchedEffect(activeVideo?.id) { activeVideo?.let(watchNext::onPlaying) }
     val activeMusicTrack by EnhancedMusicPlayerManager.currentTrack.collectAsStateWithLifecycle()
     val musicPlayerState by EnhancedMusicPlayerManager.playerState.collectAsStateWithLifecycle()
