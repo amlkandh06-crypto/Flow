@@ -26,13 +26,15 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" tools:node="replace" />
 
     <application>
-        <!-- The launcher's Watch Next row reads preview programs from this provider. replace keeps it
-             single whether the library's own manifest already declares it or not. -->
-        <provider
-            android:name="androidx.tvprovider.media.tv.TvContentProvider"
-            android:authorities="${applicationId}.tvprovider"
-            android:exported="true"
-            tools:node="replace" />
+        <!--
+            No tvprovider provider is declared here. androidx.tvprovider:1.0.0 does not ship the
+            TvContentProvider class, so a manifest that names it makes the system fail the bind with
+            ClassNotFoundException while it installs content providers, before Application.onCreate
+            runs. Nothing can catch or report that: the process is gone before any handler exists,
+            which is exactly what a TV that opens and closes with nothing on screen looks like. The
+            Watch Next publisher already wraps its writes, so without the provider it simply finds no
+            row to write and playback is unaffected.
+        -->
         <activity-alias android:name=".IconFlowRed" tools:node="remove" />
         <activity-alias android:name=".IconFlowLight" tools:node="remove" />
         <activity-alias android:name=".IconFlowPlay" tools:node="remove" />
