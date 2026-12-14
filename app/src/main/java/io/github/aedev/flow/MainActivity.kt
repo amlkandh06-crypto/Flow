@@ -204,13 +204,18 @@ class MainActivity : ComponentActivity() {
 
         val dataManager = LocalDataManager(applicationContext)
 
-        lifecycleScope.launch {
-            io.github.aedev.flow.widget.core.FlowWidgets
-                .observeThemeChanges(applicationContext)
-        }
-        lifecycleScope.launch(Dispatchers.Default) {
-            widgetContentSync.get().startIfPlaced()
-            nowPlayingWidgetPublisher.get().repairStalePlayback()
+        // A TV build declares no app widgets at all: src/tv removes every provider. Nothing here may
+        // touch the widget pipeline in that build, both because the receivers it addresses are not in
+        // the manifest and because an exception thrown inside these coroutines takes the launch down.
+        if (!BuildConfig.TV_ONLY) {
+            lifecycleScope.launch {
+                io.github.aedev.flow.widget.core.FlowWidgets
+                    .observeThemeChanges(applicationContext)
+            }
+            lifecycleScope.launch(Dispatchers.Default) {
+                widgetContentSync.get().startIfPlaced()
+                nowPlayingWidgetPublisher.get().repairStalePlayback()
+            }
         }
 
         incomingIntents.handleWhenUnlocked(intent, isRestoringState = incomingIntents.isRestoring(savedInstanceState))

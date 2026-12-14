@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Devices
@@ -120,16 +118,8 @@ fun TvNavRail(
         arrangement = LastItemAtBottom,
     ) {
         // The tabs share one child: the collapsed rail gives each child at least its 64 dp item height, which
-        // with Now playing added pushed Settings off the bottom of the screen. That child takes the room the
-        // header and Settings leave and scrolls inside it, so a rail with every tab on - Home, Music,
-        // Subscriptions, Library, Search, Downloads, Local media and the now-playing row - keeps every entry
-        // reachable instead of drawing the last ones over each other on a short canvas.
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState()),
-        ) {
+        // with Now playing added pushed Settings off the bottom of the screen.
+        Column {
             // Music keeps playing under the browse screens; its entry sits right under Music (after the last
             // tab when Music is hidden) and is the one stop away from the full player.
             val nowPlayingAfter = tabs.lastOrNull { it == FlowTab.Music } ?: tabs.lastOrNull()

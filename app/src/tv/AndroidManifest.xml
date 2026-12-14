@@ -19,6 +19,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- A television has no camera, and a box may have no Wi-Fi at all: a library manifest marks
+         both required, which would filter this package off the devices it is built for. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" tools:node="replace" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:node="replace" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" tools:node="replace" />
+
     <application>
         <!-- The launcher's Watch Next row reads preview programs from this provider. replace keeps it
              single whether the library's own manifest already declares it or not. -->
