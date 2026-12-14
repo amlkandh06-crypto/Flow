@@ -25,6 +25,7 @@ import io.github.aedev.flow.ui.screens.player.VideoPlayerViewModel
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerChaptersSheetHost
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerCommentsPanelHost
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerDescriptionSheetHost
+import io.github.aedev.flow.ui.screens.player.dialogs.PlayerDownloadSheetHost
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerLiveChatColumn
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerQueueSheetHost
 import io.github.aedev.flow.ui.screens.player.dialogs.PlayerSettingsSheetHost
@@ -164,6 +165,17 @@ internal fun BoxScope.TvPlayerSheets(
                                 chapters = uiState.chapters,
                                 artworkUrl = video.thumbnailUrl,
                                 exportTitle = null,
+                                asSidePanel = true,
+                                expandedHeight = panelHeight,
+                                onDismiss = onClose,
+                            )
+                        }
+
+                        PlayerSheet.Download -> {
+                            PlayerDownloadSheetHost(
+                                video = video,
+                                uiState = uiState,
+                                playerState = playerState,
                                 asSidePanel = true,
                                 expandedHeight = panelHeight,
                                 onDismiss = onClose,

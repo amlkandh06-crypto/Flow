@@ -6,6 +6,7 @@
 
 package io.github.aedev.flow.ui.components.shared
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -13,10 +14,13 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 
 /**
  * The single filter chip for every surface: home feed chips, search filters, browse tabs,
@@ -31,6 +35,7 @@ fun FlowFilterChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val onTv = LocalDpadNavigation.current
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -39,10 +44,11 @@ fun FlowFilterChip(
                 text = label,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                style = if (onTv) MaterialTheme.typography.titleMedium else LocalTextStyle.current,
             )
         },
         shapes = FilterChipDefaults.shapes(),
-        modifier = modifier,
+        modifier = if (onTv) modifier.heightIn(min = 48.dp) else modifier,
     )
 }
 

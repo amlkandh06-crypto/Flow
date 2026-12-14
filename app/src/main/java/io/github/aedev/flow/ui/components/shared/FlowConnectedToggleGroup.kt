@@ -35,6 +35,11 @@ private val ContentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
 private val IconSize = 18.dp
 private val IconSpacing = 8.dp
 
+/** A television's toggle is a target read and pressed from a sofa, so it is taller than a phone's. */
+private val TvContentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
+private val TvIconSize = 24.dp
+private val TvIconSpacing = 10.dp
+
 /**
  * A single-choice row of connected toggle buttons.
  *
@@ -53,6 +58,10 @@ fun <T> FlowConnectedToggleGroup(
     colors: ToggleButtonColors = ToggleButtonDefaults.colors(),
 ) {
     val haptics = LocalHapticFeedback.current
+    val onTv = LocalDpadNavigation.current
+    val contentPadding = if (onTv) TvContentPadding else ContentPadding
+    val iconSize = if (onTv) TvIconSize else IconSize
+    val iconSpacing = if (onTv) TvIconSpacing else IconSpacing
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -67,16 +76,16 @@ fun <T> FlowConnectedToggleGroup(
                 },
                 shapes = connectedButtonShapes(index = index, count = options.size),
                 colors = colors,
-                contentPadding = ContentPadding,
+                contentPadding = contentPadding,
                 modifier = Modifier.weight(1f),
             ) {
                 if (option.icon != null) {
                     Icon(
                         imageVector = option.icon,
                         contentDescription = null,
-                        modifier = Modifier.size(IconSize),
+                        modifier = Modifier.size(iconSize),
                     )
-                    Spacer(modifier = Modifier.width(IconSpacing))
+                    Spacer(modifier = Modifier.width(iconSpacing))
                 }
                 Text(
                     text = option.label,

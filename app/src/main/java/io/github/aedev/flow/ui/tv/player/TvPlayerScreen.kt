@@ -326,6 +326,7 @@ fun TvPlayerScreen(
                 TvPlayerUtilityActions(
                     onCaptions = { perform(TvPlayerAction.TOGGLE_CAPTIONS, 0) },
                     onSave = { showSave = true },
+                    onDownload = { openSheet(PlayerSheet.Download) },
                     onComments = { openSheet(PlayerSheet.Comments(fullscreen = true)) },
                     onLiveChat = { openSheet(PlayerSheet.LiveChat(fullscreen = true)) },
                     onInfo = { openSheet(PlayerSheet.Description) },
