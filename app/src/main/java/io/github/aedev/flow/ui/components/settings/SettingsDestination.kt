@@ -54,6 +54,7 @@ enum class SettingsDestination(
     SECURITY("security", R.string.settings_security_title),
     ABOUT("about", R.string.settings_item_about_flow),
     REMOTE_GUIDE("remote_guide", R.string.tv_remote_guide_title, ABOUT),
+    TV_DISPLAY("tv_display", R.string.tv_display_title, ABOUT),
     DIAGNOSTICS("diagnostics", R.string.settings_item_diagnostics),
     ;
 

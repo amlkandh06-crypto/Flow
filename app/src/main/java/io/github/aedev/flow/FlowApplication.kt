@@ -171,20 +171,25 @@ class FlowApplication :
         breakReminderTimer.install()
         dailyLimitGuard.install()
         appLock.install()
-        playlistDownloadFollower.install()
+        // Work the first frame does not wait on. A TV box starts on a slow CPU, so everything here
+        // would otherwise be time between the tap and the first screen. What stays above has to be in
+        // place before a screen draws: the lock that hides content, the wellbeing guards, the crash
+        // handler and the decoder the player needs.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             // Left by the InnerTube HTTP cache of older builds; nothing writes to it any more.
             cacheDir.resolve("innertube_http_cache").deleteRecursively()
+            playlistDownloadFollower.install()
+            heapSampler.install()
+            DiscordPresenceRuntime.initialize(this@FlowApplication, okHttpClient)
+            // Notifications read their toggles from memory; this keeps that copy in step.
+            NotificationHelper.observeNotificationPreferences(this@FlowApplication)
         }
-
-        DiscordPresenceRuntime.initialize(this, okHttpClient)
 
         val playerPreferences = PlayerPreferences(this)
 
         // Install crash handler for real-time monitoring
         FlowCrashHandler.install(this)
         registerActivityLifecycleCallbacks(ActivityCreationBreadcrumbs())
-        heapSampler.install()
         YouTube.limitResponsesInFlight(InnerTubeBodyGate.permitsFor(deviceTier.isSmallHeap))
         if (deviceTier.isSmallHeap) YouTube.limitChannelBrowseChars(ChannelBrowseCache.SMALL_HEAP_MAX_CHARS)
 

@@ -222,6 +222,10 @@ internal fun SettingsDetail(
             Unit
         }
 
+        SettingsDestination.TV_DISPLAY -> {
+            Unit
+        }
+
         SettingsDestination.DIAGNOSTICS -> {
             DiagnosticsScreen(onBack = onBack, highlight = target.highlight)
         }

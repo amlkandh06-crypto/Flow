@@ -7,7 +7,10 @@ import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.RippleDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.utils.flowWindowDpSize
 
@@ -32,7 +35,15 @@ fun FlowTvTheme(content: @Composable () -> Unit) {
     // feed takes the columns a wider canvas fits. A window that has not been measured keeps the
     // reference tokens.
     val windowSize = flowWindowDpSize()
-    val dimens = remember(windowSize) { TvDimens.forWindow(windowSize.width.value, windowSize.height.value) }
+    // A set that overscans past the assumed safe area widens the margin from Settings.
+    val context = LocalContext.current
+    val screenMargin by
+        remember(context) { TvScreenMarginStore.observe(context) }
+            .collectAsState(initial = TvScreenMarginStore.read(context))
+    val dimens =
+        remember(windowSize, screenMargin) {
+            TvDimens.forWindow(windowSize.width.value, windowSize.height.value, screenMargin.scale)
+        }
     CompositionLocalProvider(
         LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
         LocalRippleConfiguration provides focusRing,

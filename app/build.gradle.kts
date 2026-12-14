@@ -209,10 +209,6 @@ android {
 
     sourceSets {
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
-        // The TV-only package wants the foss flavour's two flavour-specific classes: no in-app
-        // updater and no Discord presence, which is exactly right for a ten-foot build. Reusing them
-        // keeps one copy instead of duplicating both files into src/tv.
-        getByName("tv").java.srcDir("src/foss/java")
     }
 
     compileOptions {

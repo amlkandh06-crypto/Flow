@@ -20,6 +20,7 @@ import io.github.aedev.flow.ui.screens.sync.SyncScreen
 import io.github.aedev.flow.ui.screens.update.UPDATE_ROUTE
 import io.github.aedev.flow.ui.screens.update.UpdateScreen
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
+import io.github.aedev.flow.ui.tv.screens.TvDisplayScreen
 import io.github.aedev.flow.ui.tv.screens.TvRemoteGuideScreen
 
 /** Settings, hosted from the phone with TV's own Sync and remote guide pages, and the screens it opens. */
@@ -93,6 +94,7 @@ private fun TvSettings(
                     mapOf(
                         SettingsDestination.SYNC to { onBack -> SyncScreen(onBack = onBack, hostOnly = true) },
                         SettingsDestination.REMOTE_GUIDE to { onBack -> TvRemoteGuideScreen(onBack = onBack) },
+                        SettingsDestination.TV_DISPLAY to { onBack -> TvDisplayScreen(onBack = onBack) },
                     ),
             )
         }

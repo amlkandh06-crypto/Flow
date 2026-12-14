@@ -26,6 +26,29 @@ class TvDimensTest {
     }
 
     @Test
+    fun `a wider screen margin grows the safe area without losing the columns`() {
+        val standard = TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP)
+        val wider = TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP, safeAreaScale = 1.5f)
+        val widest = TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP, safeAreaScale = 2f)
+        assertThat(wider.overscanHorizontal.value).isGreaterThan(standard.overscanHorizontal.value)
+        assertThat(widest.overscanHorizontal.value).isGreaterThan(wider.overscanHorizontal.value)
+        assertThat(widest.overscanVertical.value).isGreaterThan(standard.overscanVertical.value)
+        // The margin comes out of the content, so the canvas still fills with cards at every margin.
+        assertThat(contentWidth(TvDimens.REFERENCE_WIDTH_DP, widest)).isGreaterThan(0f)
+        assertThat(widest.feedMaxColumns).isAtLeast(3)
+    }
+
+    @Test
+    fun `an out of range screen margin falls back to a usable one`() {
+        val standard = TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP)
+        assertThat(TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP, safeAreaScale = 0f).overscanHorizontal)
+            .isEqualTo(standard.overscanHorizontal)
+        assertThat(
+            TvDimens.forWindow(TvDimens.REFERENCE_WIDTH_DP, TvDimens.REFERENCE_HEIGHT_DP, safeAreaScale = Float.NaN).overscanHorizontal,
+        ).isEqualTo(standard.overscanHorizontal)
+    }
+
+    @Test
     fun `a 4k canvas gets twice the safe area of a 1080p one`() {
         val dimens = TvDimens.forWindow(1920f, 1080f)
         assertThat(dimens.overscanHorizontal).isEqualTo(96.dp)

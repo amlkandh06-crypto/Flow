@@ -27,11 +27,16 @@ import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.data.local.ThumbnailQuality
 import io.github.aedev.flow.data.profile.ActiveProfile
 import io.github.aedev.flow.data.update.AppRelease
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.net.URL
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Comprehensive notification helper for the app
@@ -235,12 +240,43 @@ object NotificationHelper {
     }
 
     /**
-     * Check if notification permission is granted (Android 13+)
+     * The notification toggles as last read from the settings. Posting a notification used to read
+     * each one from DataStore with `runBlocking`, a stall of tens of milliseconds on the caller's
+     * thread, on paths that run during playback and in sync workers.
      */
-    fun hasNotificationPermission(context: Context): Boolean {
-        if (!runBlocking { PlayerPreferences(context).notificationsEnabled.first() }) {
-            return false
+    private val toggles = AtomicReference(NotificationToggles())
+
+    private data class NotificationToggles(
+        val enabled: Boolean = true,
+        val downloads: Boolean = true,
+        val updates: Boolean = true,
+        val general: Boolean = true,
+        val reminders: Boolean = true,
+    )
+
+    /**
+     * Keeps [toggles] in step with the settings. Call once from the application, on any thread: until
+     * the first emission the cached values keep the defaults the settings themselves use.
+     */
+    fun observeNotificationPreferences(context: Context) {
+        val appContext = context.applicationContext
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val preferences = PlayerPreferences(appContext)
+            combine(
+                preferences.notificationsEnabled,
+                preferences.notifDownloadsEnabled,
+                preferences.notifUpdatesEnabled,
+                preferences.notifGeneralEnabled,
+                preferences.notifRemindersEnabled,
+            ) { enabled, downloads, updates, general, reminders ->
+                NotificationToggles(enabled, downloads, updates, general, reminders)
+            }.collect { toggles.set(it) }
         }
+    }
+
+    /** Whether the app may post a notification: the setting is on and Android 13+ has granted it. */
+    fun hasNotificationPermission(context: Context): Boolean {
+        if (!toggles.get().enabled) return false
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
@@ -433,7 +469,7 @@ object NotificationHelper {
         notificationId: Int = NOTIFICATION_DOWNLOAD_FAILED,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifDownloadsEnabled.first() }) return
+        if (!toggles.get().downloads) return
 
         // Intent to retry download
         val retryIntent =
@@ -483,7 +519,7 @@ object NotificationHelper {
         release: AppRelease,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifUpdatesEnabled.first() }) return
+        if (!toggles.get().updates) return
 
         val intent =
             Intent(context, MainActivity::class.java).apply {
@@ -564,7 +600,7 @@ object NotificationHelper {
         notificationId: Int = NOTIFICATION_GENERAL,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifGeneralEnabled.first() }) return
+        if (!toggles.get().general) return
 
         val intent =
             profileIntent(context).apply {
@@ -602,7 +638,7 @@ object NotificationHelper {
         thumbnailUrl: String? = null,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifGeneralEnabled.first() }) return
+        if (!toggles.get().general) return
 
         val notificationId = NOTIFICATION_GENERAL + videoId.hashCode().and(0xFFF)
 
@@ -654,7 +690,7 @@ object NotificationHelper {
         message: String,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifRemindersEnabled.first() }) return
+        if (!toggles.get().reminders) return
 
         val intent =
             profileIntent(context).apply {
@@ -697,7 +733,7 @@ object NotificationHelper {
         thumbnailUrl: String?,
     ) {
         if (!hasNotificationPermission(context)) return
-        if (!runBlocking { PlayerPreferences(context).notifRemindersEnabled.first() }) return
+        if (!toggles.get().reminders) return
 
         val intent =
             profileIntent(context).apply {

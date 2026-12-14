@@ -165,3 +165,4 @@ files_dir	profile_avatars/	main:data/profile/ProfileAvatarPhotos.kt	DEVICE	-	Ava
 cache_dir	master_live_slice.zip	main:data/profile/ProfileSlices.kt	CACHE	-	The running profile exported while a master backup is put together; deleted once the backup is written.
 profile_file	playlist-covers	main:data/local/PlaylistCoverStore.kt	PROFILE	library	Images picked as playlist covers, one folder per playlist, beside the profile's database; deleted with the playlist or the profile, left out of JSON backups.
 shared_prefs	tv_watch_next	main:ui/tv/watchnext/TvWatchNextPublisher.kt	DEVICE	-	The launcher's Watch Next program ids this device published; nothing personal.
+shared_prefs	tv_display	main:ui/tv/theme/TvScreenMargin.kt	DEVICE	-	The screen margin this panel needs for its overscan; nothing personal.

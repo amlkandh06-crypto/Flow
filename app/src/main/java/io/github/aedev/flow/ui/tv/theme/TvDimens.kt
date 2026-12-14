@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.dp
  * its own set from [forWindow]: a safe area is a share of the panel rather than a fixed margin, so a
  * 4K TV (1920×1080 dp) needs twice the margin and a 720p box less, and the feed keeps its cards a
  * readable size by taking as many columns as the canvas fits instead of a fixed count.
+ *
+ * [forWindow]'s [safeAreaScale] comes from the screen-margin setting: a set that overscans further
+ * than 5% needs a wider margin than the app can assume, and no API reports that.
  */
 @Immutable
 data class TvDimens(
@@ -38,6 +41,10 @@ data class TvDimens(
 
         /** A panel's safe area is about 5% of each edge, whatever its resolution. */
         private const val SAFE_AREA_FRACTION = 0.05f
+
+        /** The range the screen-margin setting can stretch that share to, as a multiplier. */
+        private const val MIN_SAFE_AREA_SCALE = 0.5f
+        private const val MAX_SAFE_AREA_SCALE = 3f
         private const val OVERSCAN_HORIZONTAL_MIN_DP = 20f
         private const val OVERSCAN_HORIZONTAL_MAX_DP = 96f
         private const val OVERSCAN_VERTICAL_MIN_DP = 14f
@@ -66,11 +73,18 @@ data class TvDimens(
         fun forWindow(
             widthDp: Float,
             heightDp: Float,
+            safeAreaScale: Float = 1f,
         ): TvDimens {
             if (!widthDp.isFinite() || !heightDp.isFinite() || widthDp <= 0f || heightDp <= 0f) return TvDimens()
+            // A panel that overscans past the assumed 5% takes a wider share; the clamps widen with
+            // it, or a 4K set would sit on the cap and the setting would do nothing there.
+            val scale = if (safeAreaScale.isFinite()) safeAreaScale.coerceIn(MIN_SAFE_AREA_SCALE, MAX_SAFE_AREA_SCALE) else 1f
             val overscanHorizontal =
-                (widthDp * SAFE_AREA_FRACTION).coerceIn(OVERSCAN_HORIZONTAL_MIN_DP, OVERSCAN_HORIZONTAL_MAX_DP)
-            val overscanVertical = (heightDp * SAFE_AREA_FRACTION).coerceIn(OVERSCAN_VERTICAL_MIN_DP, OVERSCAN_VERTICAL_MAX_DP)
+                (widthDp * SAFE_AREA_FRACTION * scale)
+                    .coerceIn(OVERSCAN_HORIZONTAL_MIN_DP * scale, OVERSCAN_HORIZONTAL_MAX_DP * scale)
+            val overscanVertical =
+                (heightDp * SAFE_AREA_FRACTION * scale)
+                    .coerceIn(OVERSCAN_VERTICAL_MIN_DP * scale, OVERSCAN_VERTICAL_MAX_DP * scale)
             // The columns this canvas fits at a card's usual size, then the width one cell gets: the
             // feed fills the screen at every size instead of leaving a strip of it empty on a 4K panel.
             val contentWidth = (widthDp - RAIL_WIDTH_DP - overscanHorizontal).coerceAtLeast(CARD_MIN_DP)

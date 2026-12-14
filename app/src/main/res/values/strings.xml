@@ -4195,6 +4195,14 @@
     <string name="tv_watch_next_channel">Continue watching</string>
     <string name="tv_watch_next_channel_description">What you started on this TV</string>
     <string name="tv_remote_guide_subtitle">A quick reference for navigating Flow from the couch</string>
+    <string name="tv_display_title">Screen and overscan</string>
+    <string name="tv_display_subtitle">Keep every edge of the interface inside the picture</string>
+    <string name="tv_screen_margin_title">Screen margin</string>
+    <string name="tv_screen_margin_summary">How far rows and rails stay from the edge of the panel</string>
+    <string name="tv_screen_margin_footer">Widen this if the ends of a row, the focus ring or a button against the frame are cut off. A wider margin moves the picture in slightly, so keep it as narrow as your television allows.</string>
+    <string name="tv_screen_margin_standard">Standard</string>
+    <string name="tv_screen_margin_wider">Wider</string>
+    <string name="tv_screen_margin_widest">Widest</string>
     <string name="tv_guide_navigation_title">Navigation</string>
     <string name="tv_guide_search_title">Search &amp; browse</string>
     <string name="tv_guide_playback_title">Playback</string>

@@ -33,7 +33,7 @@ internal object DestinationIndex {
             availability =
                 when (destination) {
                     in notOnTv -> SettingAvailability.NotOnTv
-                    SettingsDestination.REMOTE_GUIDE -> SettingAvailability.TvOnly
+                    SettingsDestination.REMOTE_GUIDE, SettingsDestination.TV_DISPLAY -> SettingAvailability.TvOnly
                     SettingsDestination.DISCORD_PRESENCE -> SettingAvailability.GithubOnly
                     else -> SettingAvailability.Always
                 },
@@ -103,5 +103,6 @@ internal object DestinationIndex {
             SettingsDestination.ABOUT -> R.string.settings_about_summary
             SettingsDestination.DIAGNOSTICS -> R.string.settings_item_diagnostics_subtitle
             SettingsDestination.REMOTE_GUIDE -> R.string.tv_remote_guide_subtitle
+            SettingsDestination.TV_DISPLAY -> R.string.tv_display_subtitle
         }
 }

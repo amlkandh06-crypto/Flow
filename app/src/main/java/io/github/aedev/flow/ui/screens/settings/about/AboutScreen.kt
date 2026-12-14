@@ -92,6 +92,11 @@ internal fun AboutScreen(
                 icon = Icons.Outlined.SettingsRemote,
                 onClick = { onNavigate(SettingsTarget(SettingsDestination.REMOTE_GUIDE)) },
             )
+            nav(
+                DestinationIndex.entry(SettingsDestination.TV_DISPLAY),
+                icon = Icons.Outlined.Fullscreen,
+                onClick = { onNavigate(SettingsTarget(SettingsDestination.TV_DISPLAY)) },
+            )
         }
         group(key = "about.contact", header = R.string.section_contact) {
             nav(AboutIndex.website, icon = Icons.Outlined.Public, showChevron = false, onClick = { open(WEBSITE_URL) })
