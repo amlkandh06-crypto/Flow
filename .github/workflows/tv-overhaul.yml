@@ -1,0 +1,84 @@
+name: TV overhaul build
+
+# The TV and screen-size pass on its own, so a change here can be built and installed without
+# waiting for the four-job CI matrix. The nightly build type is release-grade (R8, resource
+# shrinking) and, without the nightly keystore on a fork, is signed with the debug key so it
+# installs; the debug build type sits beside it under its own application id.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - tv-overhaul
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # Spotless's ratchetFrom compares against an old commit, so the job needs the full history.
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Use CI Gradle properties
+        run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Kotlin formatting
+        run: ./gradlew spotlessCheck --build-cache --stacktrace
+
+      - name: Unit tests
+        run: ./gradlew :app:testGithubDebugUnitTest --build-cache --stacktrace
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleGithubDebug --build-cache --stacktrace
+
+      - name: Build nightly APK
+        continue-on-error: true
+        run: ./gradlew :app:assembleGithubNightly --build-cache --stacktrace
+
+      - name: Collect APKs
+        if: ${{ always() }}
+        run: |
+          mkdir -p out
+          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \; || true
+          ls -la out
+
+      - name: Upload APKs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: flow-apks
+          path: out/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 7

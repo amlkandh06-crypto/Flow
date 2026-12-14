@@ -78,7 +78,7 @@ fun TvHomeScreen(
             modifier =
                 Modifier
                     .weight(1f)
-                    .padding(end = dimens.overscanHorizontal - CardInset),
+                    .padding(end = dimens.insetBeyond(CardInset)),
         ) {
             HomeFeedBody(
                 viewModel = viewModel,

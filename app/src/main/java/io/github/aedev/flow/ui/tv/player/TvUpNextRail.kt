@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -65,7 +66,8 @@ internal fun TvUpNextRail(
     firstItemFocusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
-    val rows = upNextRows(queue, currentQueueIndex, relatedVideos)
+    // The player recomposes on every position tick; the row model only changes with the queue.
+    val rows = remember(queue, currentQueueIndex, relatedVideos) { upNextRows(queue, currentQueueIndex, relatedVideos) }
     if (rows.isEmpty) return
 
     // A solid panel, so the cards and their text stand out over any frame (#998).

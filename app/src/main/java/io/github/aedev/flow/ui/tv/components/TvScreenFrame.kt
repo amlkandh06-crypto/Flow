@@ -26,7 +26,7 @@ fun TvScreenFrame(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(top = dimens.overscanVertical, end = dimens.overscanHorizontal - PageMargin),
+                .padding(top = dimens.overscanVertical, end = dimens.insetBeyond(PageMargin)),
         content = content,
     )
 }

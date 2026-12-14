@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
+import io.github.aedev.flow.ui.utils.flowWindowDpSize
 
 /**
  * The TV layer over [io.github.aedev.flow.ui.theme.FlowTheme]. Colours, type, shapes and motion stay
@@ -27,11 +28,16 @@ fun FlowTvTheme(content: @Composable () -> Unit) {
                 focus = RippleConfiguration.Focus.InsetRing(colorScheme.onSurface, colorScheme.surface),
             )
         }
+    // The ten-foot tokens follow the canvas: a 4K panel's safe area is twice a 1080p one's, and its
+    // feed takes the columns a wider canvas fits. A window that has not been measured keeps the
+    // reference tokens.
+    val windowSize = flowWindowDpSize()
+    val dimens = remember(windowSize) { TvDimens.forWindow(windowSize.width.value, windowSize.height.value) }
     CompositionLocalProvider(
         LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
         LocalRippleConfiguration provides focusRing,
         LocalDpadNavigation provides true,
-        LocalTvDimens provides TvDimens(),
+        LocalTvDimens provides dimens,
         content = content,
     )
 }

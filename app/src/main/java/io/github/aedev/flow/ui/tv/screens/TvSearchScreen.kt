@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +33,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.HomeFeedColumns
@@ -62,8 +62,6 @@ import io.github.aedev.flow.utils.launchVoiceSearch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
-private val KindSelectorWidth = 320.dp
-
 /**
  * TV search: the query, voice search and the Videos and Music switch across the top, the phone's
  * suggestions and results under them. OK on the field raises the system keyboard, which types in
@@ -90,7 +88,7 @@ fun TvSearchScreen(
     val context = LocalContext.current
     val dimens = LocalTvDimens.current
     val softwareKeyboard = LocalSoftwareKeyboardController.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var kind by rememberSaveable { mutableStateOf(MediaKind.Videos) }
     val state = rememberSearchState(viewModel, suggestionsActive = { kind != MediaKind.Music })
     val quickActions = sharedQuickActionsViewModel()
@@ -98,7 +96,12 @@ fun TvSearchScreen(
     val pagingItems = viewModel.searchResults.collectAsLazyPagingItems()
     val gridState = rememberLazyGridState()
     val text = state.textFieldState
-    val kinds = MediaKind.entries.map { FlowToggleOption(it, stringResource(it.labelRes), it.icon) }
+    // Typing recomposes this bar on every character; the switch itself only changes with the language.
+    val kindLabels = MediaKind.entries.map { stringResource(it.labelRes) }
+    val kinds =
+        remember(kindLabels) {
+            MediaKind.entries.mapIndexed { index, mediaKind -> FlowToggleOption(mediaKind, kindLabels[index], mediaKind.icon) }
+        }
 
     // As on the phone: a query edited over finished results goes back to those results first.
     BackHandler(enabled = kind != MediaKind.Music && state.isTyping && uiState.query.isNotBlank()) { state.stopTyping() }
@@ -154,7 +157,7 @@ fun TvSearchScreen(
                     options = kinds,
                     selected = kind,
                     onSelected = { kind = it },
-                    modifier = Modifier.width(KindSelectorWidth),
+                    modifier = Modifier.width(dimens.searchKindSelectorWidth),
                 )
             }
             if (kind == MediaKind.Music) {

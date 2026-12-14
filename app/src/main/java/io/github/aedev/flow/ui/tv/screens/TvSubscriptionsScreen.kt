@@ -62,7 +62,7 @@ fun TvSubscriptionsScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(top = dimens.overscanVertical, end = dimens.overscanHorizontal - CardInset),
+                .padding(top = dimens.overscanVertical, end = dimens.insetBeyond(CardInset)),
     ) {
         when {
             isManagingSubs -> {

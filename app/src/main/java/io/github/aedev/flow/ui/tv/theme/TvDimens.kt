@@ -6,8 +6,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Layout tokens for the ten-foot UI. Overscan values keep interactive content
- * inside the ~5% TV safe area; the rest sizes cards and spacing for D-pad browsing.
+ * Layout tokens for the ten-foot UI. Overscan values keep interactive content inside the ~5% TV safe
+ * area; the rest sizes cards and spacing for D-pad browsing.
+ *
+ * The defaults are the 1080p tokens, drawn for a 960×540 dp canvas. A window of any other size takes
+ * its own set from [forWindow]: a safe area is a share of the panel rather than a fixed margin, so a
+ * 4K TV (1920×1080 dp) needs twice the margin and a 720p box less, and the feed keeps its cards a
+ * readable size by taking as many columns as the canvas fits instead of a fixed count.
  */
 @Immutable
 data class TvDimens(
@@ -15,8 +20,74 @@ data class TvDimens(
     val overscanVertical: Dp = 27.dp,
     val railCollapsedWidth: Dp = 96.dp,
     val feedCardMinWidth: Dp = 184.dp,
-    val feedMaxColumns: Int = 3,
+    val feedMaxColumns: Int = 4,
     val sidePanelWidth: Dp = 400.dp,
-)
+    val searchKindSelectorWidth: Dp = 320.dp,
+) {
+    /**
+     * The part of the safe area a page's own cards do not already cover: a grid cell insets its card
+     * by [cardInset], so the page pads only the difference. Never negative, because Compose rejects a
+     * negative padding and a canvas narrow enough to make one would crash the page instead of tightening it.
+     */
+    fun insetBeyond(cardInset: Dp): Dp = (overscanHorizontal - cardInset).coerceAtLeast(0.dp)
+
+    companion object {
+        /** The canvas the default tokens are drawn for: a 1080p TV at tvdpi. */
+        const val REFERENCE_WIDTH_DP = 960f
+        const val REFERENCE_HEIGHT_DP = 540f
+
+        /** A panel's safe area is about 5% of each edge, whatever its resolution. */
+        private const val SAFE_AREA_FRACTION = 0.05f
+        private const val OVERSCAN_HORIZONTAL_MIN_DP = 20f
+        private const val OVERSCAN_HORIZONTAL_MAX_DP = 96f
+        private const val OVERSCAN_VERTICAL_MIN_DP = 14f
+        private const val OVERSCAN_VERTICAL_MAX_DP = 54f
+
+        /** Narrowest card the feed draws before it takes another column, and widest before it stops. */
+        private const val CARD_MIN_DP = 184f
+        private const val CARD_MAX_DP = 360f
+        private const val MAX_FEED_COLUMNS = 6
+
+        /** The rail keeps M3's wide-rail width on every canvas, so it stays the same size on the glass. */
+        private const val RAIL_WIDTH_DP = 96f
+
+        /** Panels and the search kind selector take a share of the canvas, clamped to what still reads. */
+        private const val SIDE_PANEL_FRACTION = 0.42f
+        private const val SIDE_PANEL_MIN_DP = 288f
+        private const val SIDE_PANEL_MAX_DP = 760f
+        private const val SEARCH_SELECTOR_FRACTION = 0.33f
+        private const val SEARCH_SELECTOR_MIN_DP = 240f
+        private const val SEARCH_SELECTOR_MAX_DP = 560f
+
+        /**
+         * The tokens for a canvas [widthDp] × [heightDp] across, as the app root measured it. An
+         * unmeasured window, as in a preview or a component test, keeps the defaults.
+         */
+        fun forWindow(
+            widthDp: Float,
+            heightDp: Float,
+        ): TvDimens {
+            if (!widthDp.isFinite() || !heightDp.isFinite() || widthDp <= 0f || heightDp <= 0f) return TvDimens()
+            val overscanHorizontal =
+                (widthDp * SAFE_AREA_FRACTION).coerceIn(OVERSCAN_HORIZONTAL_MIN_DP, OVERSCAN_HORIZONTAL_MAX_DP)
+            val overscanVertical = (heightDp * SAFE_AREA_FRACTION).coerceIn(OVERSCAN_VERTICAL_MIN_DP, OVERSCAN_VERTICAL_MAX_DP)
+            // The columns this canvas fits at a card's usual size, then the width one cell gets: the
+            // feed fills the screen at every size instead of leaving a strip of it empty on a 4K panel.
+            val contentWidth = (widthDp - RAIL_WIDTH_DP - overscanHorizontal).coerceAtLeast(CARD_MIN_DP)
+            val columns = (contentWidth / CARD_MIN_DP).toInt().coerceIn(1, MAX_FEED_COLUMNS)
+            return TvDimens(
+                overscanHorizontal = overscanHorizontal.dp,
+                overscanVertical = overscanVertical.dp,
+                railCollapsedWidth = RAIL_WIDTH_DP.dp,
+                // A tenth narrower than an even share, so the grid's own padding and gutters do not
+                // drop the column the canvas was measured for.
+                feedCardMinWidth = (contentWidth / columns * 0.9f).coerceIn(CARD_MIN_DP, CARD_MAX_DP).dp,
+                feedMaxColumns = columns,
+                sidePanelWidth = (widthDp * SIDE_PANEL_FRACTION).coerceIn(SIDE_PANEL_MIN_DP, SIDE_PANEL_MAX_DP).dp,
+                searchKindSelectorWidth = (widthDp * SEARCH_SELECTOR_FRACTION).coerceIn(SEARCH_SELECTOR_MIN_DP, SEARCH_SELECTOR_MAX_DP).dp,
+            )
+        }
+    }
+}
 
 val LocalTvDimens = staticCompositionLocalOf { TvDimens() }
