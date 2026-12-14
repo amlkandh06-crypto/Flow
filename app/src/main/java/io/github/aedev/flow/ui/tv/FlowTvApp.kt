@@ -57,7 +57,10 @@ fun FlowTvApp(
     startSettings: SettingsTarget? = null,
 ) {
     val context = LocalContext.current
-    val activity = context as ComponentActivity
+    // A hard cast here threw ClassCastException on the first composition whenever the window's
+    // context was not the activity itself: a launch that opens and closes with nothing on screen.
+    // The phone's root has always used the safe cast; this one now does too.
+    val activity = context as? ComponentActivity
     val homeViewModel: HomeViewModel = hiltViewModel(activity)
     val playerViewModel: VideoPlayerViewModel = hiltViewModel(activity)
     val musicPlayerViewModel: MusicPlayerViewModel = hiltViewModel(activity)

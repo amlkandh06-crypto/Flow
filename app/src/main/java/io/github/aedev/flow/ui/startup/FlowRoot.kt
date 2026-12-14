@@ -53,6 +53,8 @@ import io.github.aedev.flow.ui.screens.playon.LocalPlayOn
 import io.github.aedev.flow.ui.screens.playon.PlayOnViewModel
 import io.github.aedev.flow.ui.theme.FlowFontFamily
 import io.github.aedev.flow.ui.tv.FlowTvApp
+import io.github.aedev.flow.ui.tv.diagnostics.TvCrashScreen
+import io.github.aedev.flow.ui.tv.diagnostics.TvCrashWatch
 import io.github.aedev.flow.ui.tv.screens.TvProfileGate
 import io.github.aedev.flow.ui.utils.ProvideWindowSizeClass
 import io.github.aedev.flow.utils.FlowCrashHandler
@@ -167,13 +169,26 @@ internal fun FlowRoot(
                                     CompositionLocalProvider(LocalPlayOn provides hiltViewModel<PlayOnViewModel>()) {
                                         if (appUiRoot == AppUiRoot.TV) {
                                             SideEffect { splashController.contentReady = true }
-                                            TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
-                                                FlowTvApp(
-                                                    deeplinkVideoId = deeplinkVideoId,
-                                                    isShort = isDeeplinkShort,
-                                                    onDeeplinkConsumed = links::consumeVideo,
-                                                    startSettings = startSettings,
-                                                )
+                                            // A television gives us no log, so the TV root reports on the
+                                            // glass: the previous launch's fatal exception if there was one,
+                                            // and anything this composition throws instead of dying.
+                                            val tvCrash = remember { TvCrashWatch.take(applicationContext) }
+                                            if (tvCrash != null) {
+                                                TvCrashScreen(tvCrash)
+                                            } else {
+                                                runCatching {
+                                                    TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
+                                                        FlowTvApp(
+                                                            deeplinkVideoId = deeplinkVideoId,
+                                                            isShort = isDeeplinkShort,
+                                                            onDeeplinkConsumed = links::consumeVideo,
+                                                            startSettings = startSettings,
+                                                        )
+                                                    }
+                                                }.getOrElse { error ->
+                                                    SideEffect { TvCrashWatch.record(applicationContext, error) }
+                                                    TvCrashScreen(error.stackTraceToString())
+                                                }
                                             }
                                         } else {
                                             ProvideChannelOrganizer {

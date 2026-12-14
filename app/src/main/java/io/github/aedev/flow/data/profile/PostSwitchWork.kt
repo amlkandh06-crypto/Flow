@@ -2,6 +2,7 @@ package io.github.aedev.flow.data.profile
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.widget.core.FlowWidgets
 import io.github.aedev.flow.widget.core.refresh.WidgetContentSync
 import javax.inject.Inject
@@ -20,6 +21,9 @@ class PostSwitchWork
     ) {
         suspend fun runIfSwitched() {
             if (!ActiveProfile.registry(context).finishPostSwitch()) return
+            // A TV build declares no widgets at all, so there is nothing on a home screen to redraw,
+            // and asking the widget manager about providers that are not in the manifest is not safe.
+            if (BuildConfig.TV_ONLY) return
             widgetContentSync.redrawAfterSwitch()
             FlowWidgets.updateAll(context, except = widgetContentSync.widgets)
         }

@@ -49,6 +49,7 @@ import io.github.aedev.flow.sync2.service.LinkedProfiles
 import io.github.aedev.flow.sync2.service.LinkedSync
 import io.github.aedev.flow.sync2.service.syncAtStart
 import io.github.aedev.flow.ui.screens.home.HomeFeedLanguageReset
+import io.github.aedev.flow.ui.tv.diagnostics.TvCrashWatch
 import io.github.aedev.flow.utils.ActivityCreationBreadcrumbs
 import io.github.aedev.flow.utils.AppLanguageManager
 import io.github.aedev.flow.utils.FlowCrashHandler
@@ -161,6 +162,9 @@ class FlowApplication :
 
     @OptIn(ExperimentalCoroutinesApi::class, ExperimentalMaterial3Api::class)
     override fun onCreate() {
+        // Before anything else in the TV build: if this process dies, its last exception is written
+        // down and shown on the next launch, because a television gives us no log.
+        if (BuildConfig.TV_ONLY) TvCrashWatch.install(this)
         ProfileWebView.applySuffix(this)
         super.onCreate()
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws
