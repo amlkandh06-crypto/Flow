@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +30,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +49,9 @@ private val CardAvatarSize = 96.dp
 private val CardSpacing = 28.dp
 private val SectionSpacing = 40.dp
 private val CardPadding = 18.dp
+
+/** A long name stays on one line, so one card never grows taller than the row it sits in. */
+private val CardNameMaxWidth = 168.dp
 
 /** Whether a launch first asks who is watching. Only a cold start does, and a link opens where it points. */
 internal fun asksWhoIsWatching(
@@ -144,7 +149,13 @@ private fun TvWhoIsWatchingScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 ProfileAvatar(profile, size = CardAvatarSize)
-                                Text(profile.displayName(context), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = profile.displayName(context),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = CardNameMaxWidth),
+                                )
                             }
                         }
                     }
