@@ -143,7 +143,8 @@ class TvThemeMetricsTest {
             }
         }
         val bounds = rule.onNodeWithTag("panel").getUnclippedBoundsInRoot()
-        assertThat(bounds.width.value).isWithin(0.5f).of(288f)
+        // DpRect has no width of its own.
+        assertThat((bounds.right - bounds.left).value).isWithin(0.5f).of(288f)
         assertThat(bounds.left.value).isAtLeast(0f)
     }
 }
