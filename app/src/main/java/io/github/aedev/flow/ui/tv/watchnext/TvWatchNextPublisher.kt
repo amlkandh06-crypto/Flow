@@ -44,7 +44,9 @@ class TvWatchNextPublisher
                             .setType(TvContractCompat.PreviewPrograms.TYPE_MOVIE)
                             .setTitle(video.title)
                             .setDescription(video.channelName)
-                            .setPosterArtUri(Uri.parse(video.thumbnailUrl))
+                            // An empty poster makes the provider reject the row, and a card with no
+                            // art still opens the video, so it is set only when there is one.
+                            .apply { video.thumbnailUrl.takeIf { it.isNotBlank() }?.let { setPosterArtUri(Uri.parse(it)) } }
                             .setIntentUri(watchUri(video))
                             .setDurationMillis(video.duration.coerceAtLeast(0) * MILLIS_PER_SECOND_INT)
                             .build()
