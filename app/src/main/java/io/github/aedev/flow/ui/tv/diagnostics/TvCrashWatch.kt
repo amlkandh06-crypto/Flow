@@ -53,6 +53,13 @@ object TvCrashWatch {
         File(context.filesDir, FILE_NAME).writeText(text.take(MAX_CHARS))
     }
 
+    /** The recorded crash without removing it, for a screen that shows it before the app can start. */
+    fun peek(context: Context): String? =
+        runCatching {
+            val file = File(context.filesDir, FILE_NAME)
+            if (file.exists()) file.readText().takeIf { it.isNotBlank() } else null
+        }.getOrNull()
+
     /** The recorded crash, removed as it is read so it is shown once rather than on every launch. */
     fun take(context: Context): String? =
         runCatching {

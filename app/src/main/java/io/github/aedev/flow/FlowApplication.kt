@@ -156,6 +156,19 @@ class FlowApplication :
             private set
     }
 
+    /** Runs one start-up step so that its failure is recorded instead of closing the app. */
+    private inline fun startInstall(
+        name: String,
+        step: () -> Unit,
+    ) {
+        try {
+            step()
+        } catch (e: Exception) {
+            Log.e(TAG, "$name start-up step failed", e)
+            TvStartupReport.mark("application:$name failed ${e.javaClass.simpleName}: ${e.message.orEmpty().take(80)}")
+        }
+    }
+
     override fun attachBaseContext(base: Context) {
         ActiveProfile.attach(base)
         super.attachBaseContext(AppLanguageManager.wrapContext(base, AppLanguageManager.resolveLanguageTag(base)))
@@ -166,6 +179,9 @@ class FlowApplication :
         // Before anything else in the TV build: if this process dies, its last exception is written
         // down and shown on the next launch, because a television gives us no log.
         if (BuildConfig.TV_ONLY) TvCrashWatch.install(this)
+        // The TV report reads the crash this handler records, so it has to be in place before the
+        // first thing below that can throw.
+        FlowCrashHandler.install(this)
         if (BuildConfig.TV_ONLY) {
             TvStartupReport.attach(this)
             TvStartupReport.mark("application:onCreate")
@@ -176,10 +192,12 @@ class FlowApplication :
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
-        linkedForeground.install()
-        breakReminderTimer.install()
-        dailyLimitGuard.install()
-        appLock.install()
+        // A television has no log, so an exception in one of these would be an app that opens and
+        // closes with nothing to read. Each one records its failure and the rest still start.
+        startInstall("linked foreground") { linkedForeground.install() }
+        startInstall("break reminder") { breakReminderTimer.install() }
+        startInstall("daily limit") { dailyLimitGuard.install() }
+        startInstall("app lock") { appLock.install() }
         // Work the first frame does not wait on. A TV box starts on a slow CPU, so everything here
         // would otherwise be time between the tap and the first screen. What stays above has to be in
         // place before a screen draws: the lock that hides content, the wellbeing guards, the crash
@@ -195,9 +213,6 @@ class FlowApplication :
         }
 
         val playerPreferences = PlayerPreferences(this)
-
-        // Install crash handler for real-time monitoring
-        FlowCrashHandler.install(this)
         registerActivityLifecycleCallbacks(ActivityCreationBreadcrumbs())
         YouTube.limitResponsesInFlight(InnerTubeBodyGate.permitsFor(deviceTier.isSmallHeap))
         if (deviceTier.isSmallHeap) YouTube.limitChannelBrowseChars(ChannelBrowseCache.SMALL_HEAP_MAX_CHARS)

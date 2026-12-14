@@ -58,6 +58,7 @@ import io.github.aedev.flow.ui.tv.diagnostics.TvCrashWatch
 import io.github.aedev.flow.ui.tv.screens.TvProfileGate
 import io.github.aedev.flow.ui.utils.ProvideWindowSizeClass
 import io.github.aedev.flow.utils.FlowCrashHandler
+import io.github.aedev.flow.utils.TvStartupReport
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -127,7 +128,14 @@ internal fun FlowRoot(
 
     // Initialize Flow Neuro Engine
     LaunchedEffect(Unit) {
-        FlowNeuroEngine.initialize(applicationContext)
+        try {
+            FlowNeuroEngine.initialize(applicationContext)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Recommendations are an enhancement: a store that will not load must not close the app.
+            TvStartupReport.mark("root:recommendation engine failed ${e.javaClass.simpleName}")
+        }
     }
 
     FlowTheme(theme) {

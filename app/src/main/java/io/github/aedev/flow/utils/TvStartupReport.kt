@@ -2,6 +2,7 @@ package io.github.aedev.flow.utils
 
 import android.content.Context
 import android.os.Build
+import io.github.aedev.flow.ui.tv.diagnostics.TvCrashWatch
 import java.io.File
 
 /**
@@ -53,7 +54,11 @@ object TvStartupReport {
                 val file = File(context.filesDir, FILE_NAME)
                 if (file.exists()) file.readText().trim() else ""
             }.getOrDefault("")
-        val crash = runCatching { FlowCrashHandler.getLastCrash(context) }.getOrNull()
+        // Two handlers record a crash: the app's own, and the TV watcher that runs before it, which
+        // covers a failure in the application's first lines where the other one is not installed yet.
+        val crash =
+            runCatching { FlowCrashHandler.getLastCrash(context) }.getOrNull()
+                ?: runCatching { TvCrashWatch.peek(context) }.getOrNull()
         if (trail.isBlank() && crash.isNullOrBlank()) return null
         return buildString {
             appendLine("Flow TV — startup report")
