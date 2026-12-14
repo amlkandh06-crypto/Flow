@@ -11,7 +11,6 @@ import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.shared.MediaKind
 import io.github.aedev.flow.ui.screens.music.ArtistItemsScreen
 import io.github.aedev.flow.ui.screens.music.ArtistRoute
-import io.github.aedev.flow.ui.screens.music.EnhancedMusicScreen
 import io.github.aedev.flow.ui.screens.music.MoodsAndGenresScreen
 import io.github.aedev.flow.ui.screens.music.MusicPlayerViewModel
 import io.github.aedev.flow.ui.screens.music.YouTubeBrowseScreen
@@ -19,6 +18,7 @@ import io.github.aedev.flow.ui.screens.music.collection.MusicCollectionCallbacks
 import io.github.aedev.flow.ui.screens.music.collection.MusicCollectionScreen
 import io.github.aedev.flow.ui.screens.music.convertSongToMusicTrack
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
+import io.github.aedev.flow.ui.tv.screens.TvMusicHomeScreen
 
 /** Music and everything reached from it: artists and their sections, albums and playlists, moods. */
 internal fun NavGraphBuilder.tvMusicRoutes(
@@ -29,17 +29,12 @@ internal fun NavGraphBuilder.tvMusicRoutes(
 ) {
     composable(FlowTab.Music.route) {
         TvScreenFrame {
-            EnhancedMusicScreen(
+            TvMusicHomeScreen(
                 onSongClick = musicPlayerViewModel::loadAndPlayTrack,
-                onVideoClick = { track -> onPlayVideo(track.toVideo()) },
                 onArtistClick = { navController.navigate(TvRoutes.musicArtist(it)) },
                 onSearchClick = { onSelectRoot(FlowTab.Search.route) },
                 onAlbumClick = { navController.navigate(TvRoutes.musicCollection(it)) },
-                onMoodsClick = { item -> navController.navigate(item?.let(TvRoutes::musicBrowse) ?: TvRoutes.MOODS) },
                 onPlaylistClick = { navController.navigate(TvRoutes.musicCollection(it)) },
-                onAllPlaylistsClick = { navController.navigate(TvRoutes.playlists(MediaKind.Music)) },
-                onAllSubscriptionsClick = { onSelectRoot(FlowTab.Subscriptions.route) },
-                showRecognize = false,
             )
         }
     }

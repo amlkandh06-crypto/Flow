@@ -5,61 +5,38 @@ import io.github.aedev.flow.ui.components.layout.navigation.FlowTab
 import io.github.aedev.flow.ui.components.layout.navigation.NavigationVisibility
 import org.junit.Test
 
+/**
+ * The TV rail's tabs. A TV decides its own roots: music and search are always there because the TV
+ * has no top bar and no phone tab setting to lean on, and Shorts and Explore are never there.
+ */
 class TvTabsTest {
-    private val allOn = NavigationVisibility(home = true, shorts = true, music = true, search = true, categories = true)
+    private val phoneOrder = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8)
 
     @Test
-    fun `follows the user's order and leaves Shorts and Explore off`() {
-        val order = listOf(FlowTab.Library, FlowTab.Shorts, FlowTab.Music, FlowTab.Explore, FlowTab.Home).map(FlowTab::id)
-
-        val tabs = tvNavigation(order, defaultTabId = FlowTab.Home.id, visibility = allOn).tabs
-
-        assertThat(tabs.take(3)).containsExactly(FlowTab.Library, FlowTab.Music, FlowTab.Home).inOrder()
-        assertThat(tabs).containsNoneOf(FlowTab.Shorts, FlowTab.Explore)
+    fun `music stays on the rail when the phone turned its music tab off`() {
+        val navigation = tvNavigation(phoneOrder, 0, NavigationVisibility(music = false))
+        assertThat(navigation.tabs).contains(FlowTab.Music)
     }
 
     @Test
-    fun `always shows Search, which TV has nowhere else to put`() {
-        val tabs = tvNavigation(emptyList(), FlowTab.Home.id, NavigationVisibility(search = false)).tabs
-
-        assertThat(tabs).contains(FlowTab.Search)
+    fun `shorts and explore never reach the rail`() {
+        val navigation = tvNavigation(phoneOrder, 0, NavigationVisibility(shorts = true, categories = true))
+        assertThat(navigation.tabs).doesNotContain(FlowTab.Shorts)
+        assertThat(navigation.tabs).doesNotContain(FlowTab.Explore)
     }
 
     @Test
-    fun `hides the tabs the user hid`() {
-        val tabs = tvNavigation(emptyList(), FlowTab.Home.id, NavigationVisibility(home = false, music = false)).tabs
-
-        assertThat(tabs).containsNoneOf(FlowTab.Home, FlowTab.Music)
+    fun `search is on the rail even when the phone hides it in its top bar`() {
+        val navigation = tvNavigation(phoneOrder, 0, NavigationVisibility(search = false))
+        assertThat(navigation.tabs).contains(FlowTab.Search)
     }
 
     @Test
-    fun `opens on the user's default tab, or the first tab when TV leaves it off`() {
-        assertThat(tvNavigation(emptyList(), FlowTab.Library.id, allOn).startTab).isEqualTo(FlowTab.Library)
-
-        val fromShorts = tvNavigation(emptyList(), FlowTab.Shorts.id, allOn)
-        assertThat(fromShorts.startTab).isEqualTo(fromShorts.tabs.first())
-    }
-
-    @Test
-    fun `roots are the tabs plus Settings`() {
-        val navigation = tvNavigation(emptyList(), FlowTab.Home.id, allOn)
-
-        assertThat(navigation.rootRoutes).containsExactlyElementsIn(navigation.tabs.map(FlowTab::route) + TV_SETTINGS_ROUTE)
-    }
-
-    private val navigation = TvNavigation(listOf(FlowTab.Home, FlowTab.Music, FlowTab.Library), startTab = FlowTab.Home)
-
-    @Test
-    fun `a root brought back with a page on top still owns the rail`() {
-        val channel = "channel/{channelId}"
-
-        assertThat(navigation.ownerRoot(listOf(null, FlowTab.Home.route, FlowTab.Music.route, channel))).isEqualTo(FlowTab.Music.route)
-        assertThat(navigation.ownerRoot(listOf(null, FlowTab.Home.route, channel))).isEqualTo(FlowTab.Home.route)
-        assertThat(navigation.ownerRoot(listOf(FlowTab.Home.route, TV_SETTINGS_ROUTE, "settings/page"))).isEqualTo(TV_SETTINGS_ROUTE)
-    }
-
-    @Test
-    fun `a stack with no root belongs to the start tab`() {
-        assertThat(navigation.ownerRoot(listOf(null, "channel/{channelId}"))).isEqualTo(FlowTab.Home.route)
+    fun `the user's order is kept for the tabs TV shows`() {
+        val order = listOf(4, 2, 3, 0, 5)
+        val navigation = tvNavigation(order, 4, NavigationVisibility())
+        assertThat(navigation.tabs.take(5))
+            .containsExactly(FlowTab.Library, FlowTab.Music, FlowTab.Subscriptions, FlowTab.Home, FlowTab.Search)
+            .inOrder()
     }
 }

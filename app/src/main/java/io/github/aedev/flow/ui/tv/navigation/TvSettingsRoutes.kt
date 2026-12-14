@@ -22,10 +22,20 @@ import io.github.aedev.flow.ui.screens.update.UpdateScreen
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
 import io.github.aedev.flow.ui.tv.screens.TvDisplayScreen
 import io.github.aedev.flow.ui.tv.screens.TvRemoteGuideScreen
+import io.github.aedev.flow.ui.tv.settings.TvSettingsScreen
 
 /** Settings, hosted from the phone with TV's own Sync and remote guide pages, and the screens it opens. */
 internal fun NavGraphBuilder.tvSettingsRoutes(navController: NavHostController) {
-    composable(TV_SETTINGS_ROUTE) { TvSettings(start = null, navController = navController) }
+    // The rail's Settings entry opens TV's own list; a page opened from anywhere else still lands on
+    // that page directly, through the route below.
+    composable(TV_SETTINGS_ROUTE) {
+        TvScreenFrame {
+            TvSettingsScreen(
+                onOpen = { destination -> navController.navigate(TvRoutes.settingsPage(SettingsTarget(destination))) },
+                onExit = { navController.popBackStack() },
+            )
+        }
+    }
     composable(
         route = TvRoutes.SETTINGS_PAGE,
         arguments = listOf(navArgument(TvRoutes.SETTINGS_PAGE_ARG) { type = NavType.StringType }),

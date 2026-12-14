@@ -25,6 +25,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.ui.components.layout.LocalFlowBottomInsets
 import io.github.aedev.flow.ui.components.layout.floatAboveBottomChrome
@@ -33,6 +34,7 @@ import io.github.aedev.flow.ui.components.layout.topbar.FlowGlobalActionsMode
 import io.github.aedev.flow.ui.components.layout.topbar.FlowTopBar
 import io.github.aedev.flow.ui.components.shared.FlowMaxContentWidth
 import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
+import io.github.aedev.flow.ui.tv.theme.LocalTvDimens
 import kotlinx.coroutines.flow.first
 
 internal val SettingsMaxContentWidth = FlowMaxContentWidth
@@ -70,6 +72,14 @@ fun SettingsPage(
     content: SettingsListScope.() -> Unit,
 ) {
     val keys = remember { SettingsKeyRecorder() }
+    // On a television the page keeps its content inside the safe area and reads down a wider column:
+    // the phone's 16 dp inset and narrow column leave a TV with a strip of text in the middle of the
+    // panel, and the outer 5% of a TV can sit under the bezel.
+    val tv = LocalTvDimens.current
+    val onTv = LocalDpadNavigation.current
+    val horizontalPadding = if (onTv) tv.overscanHorizontal else SettingsHorizontalPadding
+    val columnWidth = if (onTv) tv.settingsContentWidth else SettingsMaxContentWidth
+    val topInset = if (onTv) tv.overscanVertical else 0.dp
 
     LaunchedEffect(highlight) {
         if (highlight == null) return@LaunchedEffect
@@ -102,16 +112,20 @@ fun SettingsPage(
                     .padding(padding),
         ) {
             if (header != null) {
-                SettingsColumnFrame(Modifier.padding(horizontal = SettingsHorizontalPadding)) { header() }
+                SettingsColumnFrame(Modifier.padding(horizontal = horizontalPadding), maxWidth = columnWidth) { header() }
             }
-            val onTv = LocalDpadNavigation.current
             CompositionLocalProvider(LocalSettingsHighlight provides highlight) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(SettingsRowGap),
                     contentPadding =
-                        PaddingValues(bottom = flowBottomContentPadding(SettingsBottomSpacing)),
+                        PaddingValues(
+                            start = horizontalPadding,
+                            end = horizontalPadding,
+                            top = topInset,
+                            bottom = flowBottomContentPadding(SettingsBottomSpacing + topInset),
+                        ),
                 ) {
                     keys.reset()
                     SettingsListScope(this, keys, onTv = onTv).content()
@@ -125,13 +139,14 @@ fun SettingsPage(
 @Composable
 internal fun SettingsColumnFrame(
     modifier: Modifier = Modifier,
+    maxWidth: Dp = SettingsMaxContentWidth,
     content: @Composable () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Box(
             modifier =
                 Modifier
-                    .widthIn(max = SettingsMaxContentWidth)
+                    .widthIn(max = maxWidth)
                     .fillMaxWidth()
                     .then(modifier),
         ) {

@@ -28,15 +28,16 @@ data class TvNavigation(
 }
 
 /**
- * The user's tabs as TV shows them. Shorts and Explore stay off TV, and Search is always on: a phone
- * keeps it in the top bar, which TV does not have.
+ * The user's tabs as TV shows them. Shorts and Explore stay off TV, and Search and Music are always
+ * on: a phone keeps search in its top bar, which TV does not have, and music is a destination of its
+ * own here - a TV must not lose its music because a tab was switched off on the phone.
  */
 fun tvNavigation(
     order: List<Int>,
     defaultTabId: Int,
     visibility: NavigationVisibility,
 ): TvNavigation {
-    val tvVisibility = visibility.copy(shorts = false, search = true, categories = false)
+    val tvVisibility = visibility.copy(shorts = false, search = true, categories = false, music = true)
     return TvNavigation(
         tabs = visibleFlowTabs(order, tvVisibility),
         startTab = resolveDefaultFlowTab(defaultTabId, order, tvVisibility),

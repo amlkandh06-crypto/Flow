@@ -26,6 +26,7 @@ data class TvDimens(
     val feedMaxColumns: Int = 4,
     val sidePanelWidth: Dp = 400.dp,
     val searchKindSelectorWidth: Dp = 320.dp,
+    val settingsContentWidth: Dp = 720.dp,
     val shelfCardWidth: Dp = 157.dp,
     val shelfGap: Dp = 13.dp,
     val shelfRowGap: Dp = 30.dp,
@@ -68,6 +69,11 @@ data class TvDimens(
         private const val SEARCH_SELECTOR_FRACTION = 0.33f
         private const val SEARCH_SELECTOR_MIN_DP = 240f
         private const val SEARCH_SELECTOR_MAX_DP = 560f
+
+        /** The settings column as a share of the canvas, clamped to what still reads at ten feet. */
+        private const val SETTINGS_COLUMN_FRACTION = 0.8f
+        private const val SETTINGS_COLUMN_MIN_DP = 560f
+        private const val SETTINGS_COLUMN_MAX_DP = 880f
 
         /** How many cards a shelf shows at once; the remainder of the next one is the peek. */
         private const val SHELF_CARDS_VISIBLE = 5.2f
@@ -114,6 +120,14 @@ data class TvDimens(
                 feedMaxColumns = columns,
                 sidePanelWidth = (widthDp * SIDE_PANEL_FRACTION).coerceIn(SIDE_PANEL_MIN_DP, SIDE_PANEL_MAX_DP).dp,
                 searchKindSelectorWidth = (widthDp * SEARCH_SELECTOR_FRACTION).coerceIn(SEARCH_SELECTOR_MIN_DP, SEARCH_SELECTOR_MAX_DP).dp,
+                // Settings reads as one column from a sofa: wide enough for a row's title and its
+                // value, narrow enough that the eye does not travel the whole panel for each line.
+                settingsContentWidth =
+                    (contentWidth * SETTINGS_COLUMN_FRACTION)
+                        .coerceIn(
+                            SETTINGS_COLUMN_MIN_DP,
+                            SETTINGS_COLUMN_MAX_DP,
+                        ).dp,
                 shelfCardWidth = (contentWidth / SHELF_CARDS_VISIBLE).coerceIn(SHELF_CARD_MIN_DP, SHELF_CARD_MAX_DP).dp,
                 shelfGap = (widthDp * SHELF_GAP_FRACTION).coerceIn(8f, 32f).dp,
                 shelfRowGap = (heightDp * SHELF_ROW_GAP_FRACTION).coerceIn(16f, 64f).dp,

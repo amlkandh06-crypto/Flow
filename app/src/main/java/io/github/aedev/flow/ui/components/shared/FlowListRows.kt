@@ -44,6 +44,9 @@ private val GroupHorizontalPadding = 12.dp
 private val SelectionRowVerticalPadding = 16.dp
 private val NavRowVerticalPadding = 14.dp
 private val SwitchRowVerticalPadding = 6.dp
+
+/** A television's rows are taller than a phone's: the target is read and hit from across a room. */
+private val TvRowVerticalPadding = 22.dp
 private val RowLeadingIconSize = 22.dp
 private val NavRowTrailingIconSize = 20.dp
 private val NavRowTrailingSpacing = 2.dp
@@ -85,7 +88,7 @@ fun FlowSelectionRow(
                 null
             },
         colors = rowColors(shape = shape, showSelectedContainer = showSelectedContainer),
-        contentPadding = rowPadding(shape, SelectionRowVerticalPadding),
+        contentPadding = rowPadding(shape, rowVertical(SelectionRowVerticalPadding)),
     ) {
         Text(text = title)
     }
@@ -159,7 +162,7 @@ fun FlowNavRow(
         leadingContent = leadingContent ?: rowLeadingContent(leadingIcon, leadingPainter),
         trailingContent = trailing,
         colors = rowColors(shape = shape, showSelectedContainer = true, destructive = destructive),
-        contentPadding = rowPadding(shape, NavRowVerticalPadding),
+        contentPadding = rowPadding(shape, rowVertical(NavRowVerticalPadding)),
     ) {
         FlowBadgedTitle(title = title, badge = titleBadge)
     }
@@ -207,7 +210,7 @@ fun FlowSwitchRow(
             )
         },
         colors = rowColors(shape = shape, showSelectedContainer = false),
-        contentPadding = rowPadding(shape, SwitchRowVerticalPadding),
+        contentPadding = rowPadding(shape, rowVertical(SwitchRowVerticalPadding)),
     ) {
         FlowBadgedTitle(title = title, badge = titleBadge)
     }
@@ -327,3 +330,7 @@ private fun rowPadding(
     shape: Shape,
     vertical: Dp,
 ): PaddingValues = PaddingValues(horizontal = rowHorizontalPadding(shape), vertical = vertical)
+
+/** The row's vertical padding for this device: a TV takes the taller target, a phone keeps its own. */
+@Composable
+private fun rowVertical(phone: Dp): Dp = if (LocalDpadNavigation.current) maxOf(phone, TvRowVerticalPadding) else phone

@@ -127,7 +127,7 @@ internal fun TvHomeShelves(
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when {
                 uiState.error != null -> {
-                    TvHomeMessage(text = uiState.error, action = stringResource(R.string.retry), onAction = onRetry)
+                    TvPageMessage(text = uiState.error, action = stringResource(R.string.retry), onAction = onRetry)
                 }
 
                 uiState.isLoading || uiState.isRefreshing -> {
@@ -135,7 +135,7 @@ internal fun TvHomeShelves(
                 }
 
                 else -> {
-                    TvHomeMessage(
+                    TvPageMessage(
                         text = stringResource(R.string.tv_home_empty),
                         action = stringResource(R.string.retry),
                         onAction = onRetry,
@@ -193,8 +193,9 @@ internal fun TvHomeShelves(
     }
 }
 
+/** A page-level message with one action, shared by the TV pages that can be empty or fail to load. */
 @Composable
-private fun TvHomeMessage(
+internal fun TvPageMessage(
     text: String,
     action: String,
     onAction: () -> Unit,

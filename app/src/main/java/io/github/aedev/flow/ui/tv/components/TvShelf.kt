@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.aedev.flow.ui.components.shared.FocusLiftDefaults
 import io.github.aedev.flow.ui.components.shared.dpadFocusGroup
 import io.github.aedev.flow.ui.tv.theme.LocalTvDimens
 
@@ -36,6 +37,9 @@ fun TvShelf(
     content: LazyListScope.() -> Unit,
 ) {
     val dimens = LocalTvDimens.current
+    // A focused card grows by the focus scale, and a scale is drawn rather than laid out, so a row
+    // has to leave that much room itself or a lifted card covers the shelf above it.
+    val focusSlack = dimens.shelfCardWidth * ((FocusLiftDefaults.CARD_SCALE - 1f) / 2f) + 4.dp
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = title,
@@ -52,7 +56,7 @@ fun TvShelf(
                 Modifier
                     .fillMaxWidth()
                     .dpadFocusGroup(),
-            contentPadding = PaddingValues(horizontal = dimens.overscanHorizontal, vertical = 10.dp),
+            contentPadding = PaddingValues(horizontal = dimens.overscanHorizontal, vertical = focusSlack),
             horizontalArrangement = Arrangement.spacedBy(dimens.shelfGap),
             content = content,
         )
