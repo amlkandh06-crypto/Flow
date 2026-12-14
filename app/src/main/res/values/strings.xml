@@ -4195,6 +4195,14 @@
     <string name="tv_watch_next_channel">Continue watching</string>
     <string name="tv_watch_next_channel_description">What you started on this TV</string>
     <string name="tv_remote_guide_subtitle">A quick reference for navigating Flow from the couch</string>
+    <string name="tv_shelf_continue">Continue watching</string>
+    <string name="tv_shelf_subscriptions">From your subscriptions</string>
+    <string name="tv_shelf_related">Because you watch</string>
+    <string name="tv_shelf_channels">Your channels</string>
+    <string name="tv_shelf_neighbours">Channels like yours</string>
+    <string name="tv_shelf_searches">From your searches</string>
+    <string name="tv_shelf_more">More for you</string>
+    <string name="tv_home_empty">Nothing to show yet</string>
     <string name="tv_display_title">Screen and overscan</string>
     <string name="tv_display_subtitle">Keep every edge of the interface inside the picture</string>
     <string name="tv_screen_margin_title">Screen margin</string>

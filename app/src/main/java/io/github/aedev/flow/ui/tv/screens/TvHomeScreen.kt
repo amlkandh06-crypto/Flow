@@ -1,6 +1,5 @@
 package io.github.aedev.flow.ui.tv.screens
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,15 +12,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.aedev.flow.data.local.VideoHistoryEntry
 import io.github.aedev.flow.data.model.Video
-import io.github.aedev.flow.ui.components.rememberFeedGridLayout
 import io.github.aedev.flow.ui.components.shared.dpadFocusGroup
-import io.github.aedev.flow.ui.screens.home.HomeFeedBody
 import io.github.aedev.flow.ui.screens.home.HomeFeedEffects
 import io.github.aedev.flow.ui.screens.home.HomeViewModel
 import io.github.aedev.flow.ui.screens.home.chips.HomeChipRow
 import io.github.aedev.flow.ui.screens.home.rememberHomeGridStates
 import io.github.aedev.flow.ui.tv.theme.LocalTvDimens
+
+/** The card a history row shows, so continue watching opens through the same path as any other card. */
+private fun VideoHistoryEntry.asVideo(): Video =
+    Video(
+        id = videoId,
+        title = title,
+        channelName = channelName,
+        channelId = channelId,
+        thumbnailUrl = thumbnailUrl,
+        duration = (duration / 1000L).toInt(),
+        viewCount = 0L,
+        uploadDate = "",
+        isMusic = isMusic,
+        isShort = isShort,
+    )
 
 /** Grid cells sit edge to edge and each card insets itself, so this much of the margin is already there. */
 private val CardInset = 16.dp
@@ -74,32 +87,18 @@ fun TvHomeScreen(
                 modifier = Modifier.dpadFocusGroup(),
             )
         }
-        BoxWithConstraints(
+        // A television reads as shelves of large cards, not the phone's wall of cards: the feed's own
+        // reason for each card groups them, and continue watching leads.
+        TvHomeShelves(
+            uiState = uiState,
+            onVideoClick = onVideoClick,
+            onContinueWatchingClick = { entry -> onVideoClick(entry.asVideo()) },
+            onRequestMore = { viewModel.onHomeViewportChanged(uiState.videos.lastIndex.coerceAtLeast(0)) },
+            onRetry = viewModel::refreshFeed,
             modifier =
                 Modifier
                     .weight(1f)
                     .padding(end = dimens.insetBeyond(CardInset)),
-        ) {
-            HomeFeedBody(
-                viewModel = viewModel,
-                uiState = uiState,
-                chips = chips,
-                gridStates = gridStates,
-                feedLayout =
-                    rememberFeedGridLayout(
-                        maxWidth = maxWidth,
-                        maxAutoColumns = dimens.feedMaxColumns,
-                        minCellWidth = dimens.feedCardMinWidth,
-                    ),
-                isListView = false,
-                homeFeedEnabled = feedEnabled,
-                onVideoClick = onVideoClick,
-                onPlayMix = onPlayPlaylist,
-                onShortClick = {},
-                onNavigateToHistory = onOpenLibrary,
-                onOpenShortsFeed = {},
-                showShorts = false,
-            )
-        }
+        )
     }
 }

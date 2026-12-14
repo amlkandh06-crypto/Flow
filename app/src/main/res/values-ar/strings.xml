@@ -2213,6 +2213,14 @@
     <string name="tv_settings_sync">مزامنة الأجهزة</string>
     <string name="tv_player_queue">‪قائمة الانتظار</string>
     <string name="tv_sync_qr_session_active">يبقى هذا الرمز نشطًا طالما أن هذه الشاشة مفتوحة.</string>
+    <string name="tv_shelf_continue">أكمل المشاهدة</string>
+    <string name="tv_shelf_subscriptions">من اشتراكاتك</string>
+    <string name="tv_shelf_related">لأنك تشاهد</string>
+    <string name="tv_shelf_channels">قنواتك</string>
+    <string name="tv_shelf_neighbours">قنوات مشابهة</string>
+    <string name="tv_shelf_searches">من عمليات بحثك</string>
+    <string name="tv_shelf_more">المزيد لك</string>
+    <string name="tv_home_empty">لا يوجد شيء لعرضه بعد</string>
     <string name="tv_remote_guide_title">‪دليل جهاز التحكم عن بعد و لوحة المفاتيح</string>
     <string name="tv_remote_guide_subtitle">دليل سريع للتنقل في تطبيق Flow من الأريكة</string>
     <string name="tv_remote_guide_back">العودة إلى الإعدادات</string>

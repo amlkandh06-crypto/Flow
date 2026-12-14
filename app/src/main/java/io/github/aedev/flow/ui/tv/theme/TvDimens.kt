@@ -26,6 +26,9 @@ data class TvDimens(
     val feedMaxColumns: Int = 4,
     val sidePanelWidth: Dp = 400.dp,
     val searchKindSelectorWidth: Dp = 320.dp,
+    val shelfCardWidth: Dp = 157.dp,
+    val shelfGap: Dp = 13.dp,
+    val shelfRowGap: Dp = 30.dp,
 ) {
     /**
      * The part of the safe area a page's own cards do not already cover: a grid cell insets its card
@@ -66,6 +69,13 @@ data class TvDimens(
         private const val SEARCH_SELECTOR_MIN_DP = 240f
         private const val SEARCH_SELECTOR_MAX_DP = 560f
 
+        /** How many cards a shelf shows at once; the remainder of the next one is the peek. */
+        private const val SHELF_CARDS_VISIBLE = 5.2f
+        private const val SHELF_CARD_MIN_DP = 132f
+        private const val SHELF_CARD_MAX_DP = 460f
+        private const val SHELF_GAP_FRACTION = 0.014f
+        private const val SHELF_ROW_GAP_FRACTION = 0.055f
+
         /**
          * The tokens for a canvas [widthDp] × [heightDp] across, as the app root measured it. An
          * unmeasured window, as in a preview or a component test, keeps the defaults.
@@ -104,6 +114,9 @@ data class TvDimens(
                 feedMaxColumns = columns,
                 sidePanelWidth = (widthDp * SIDE_PANEL_FRACTION).coerceIn(SIDE_PANEL_MIN_DP, SIDE_PANEL_MAX_DP).dp,
                 searchKindSelectorWidth = (widthDp * SEARCH_SELECTOR_FRACTION).coerceIn(SEARCH_SELECTOR_MIN_DP, SEARCH_SELECTOR_MAX_DP).dp,
+                shelfCardWidth = (contentWidth / SHELF_CARDS_VISIBLE).coerceIn(SHELF_CARD_MIN_DP, SHELF_CARD_MAX_DP).dp,
+                shelfGap = (widthDp * SHELF_GAP_FRACTION).coerceIn(8f, 32f).dp,
+                shelfRowGap = (heightDp * SHELF_ROW_GAP_FRACTION).coerceIn(16f, 64f).dp,
             )
         }
     }
