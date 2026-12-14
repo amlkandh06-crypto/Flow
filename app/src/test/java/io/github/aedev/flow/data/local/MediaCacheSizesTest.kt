@@ -23,10 +23,18 @@ class MediaCacheSizesTest {
     }
 
     @Test
-    fun `the defaults are 500 MB per media cache and Coil's own artwork size`() {
-        assertThat(MediaCacheLimits.DEFAULT.videoBytes).isEqualTo(500L * 1024 * 1024)
-        assertThat(MediaCacheLimits.DEFAULT.musicBytes).isEqualTo(500L * 1024 * 1024)
+    fun `the defaults are the build's media size per cache and Coil's own artwork size`() {
+        val expectedBytes = MediaCacheSizes.mediaBytes(MediaCacheSizes.DEFAULT_MEDIA_MB_FOR_BUILD)
+        assertThat(MediaCacheLimits.DEFAULT.videoBytes).isEqualTo(expectedBytes)
+        assertThat(MediaCacheLimits.DEFAULT.musicBytes).isEqualTo(expectedBytes)
         assertThat(MediaCacheLimits.DEFAULT.artworkBytes).isNull()
+    }
+
+    @Test
+    fun `the phone build keeps 500 MB and the television build starts smaller`() {
+        assertThat(MediaCacheSizes.DEFAULT_MEDIA_MB).isEqualTo(500)
+        assertThat(MediaCacheSizes.TV_DEFAULT_MEDIA_MB).isEqualTo(200)
+        assertThat(MediaCacheSizes.MEDIA_OPTIONS_MB).contains(MediaCacheSizes.TV_DEFAULT_MEDIA_MB)
     }
 
     @Test
