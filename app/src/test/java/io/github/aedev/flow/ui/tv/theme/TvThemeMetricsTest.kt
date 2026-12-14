@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import io.github.aedev.flow.ui.tv.components.TvScreenFrame
+import io.github.aedev.flow.ui.tv.components.TvSidePanelSurface
 import io.github.aedev.flow.ui.utils.ProvideWindowSizeClass
 import org.junit.Rule
 import org.junit.Test
@@ -104,5 +105,45 @@ class TvThemeMetricsTest {
         assertThat(bounds.top.value).isWithin(0.5f).of(18f)
         assertThat(bounds.right.value).isWithin(0.5f).of(624f)
         assertThat(bounds.bottom.value).isWithin(0.5f).of(360f)
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp")
+    fun `a page on a 4k canvas keeps the wider margin`() {
+        rule.setContent {
+            ProvideWindowSizeClass {
+                FlowTvTheme {
+                    TvScreenFrame {
+                        Box(Modifier.fillMaxSize().testTag("page"))
+                    }
+                }
+            }
+        }
+        val bounds = rule.onNodeWithTag("page").getUnclippedBoundsInRoot()
+        assertThat(bounds.top.value).isWithin(0.5f).of(54f)
+        assertThat(bounds.right.value).isWithin(0.5f).of(1840f)
+        assertThat(bounds.bottom.value).isWithin(0.5f).of(1080f)
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h360dp")
+    fun `a side panel fits inside a narrow canvas`() {
+        rule.setContent {
+            ProvideWindowSizeClass {
+                FlowTvTheme {
+                    Box(Modifier.fillMaxSize()) {
+                        TvSidePanelSurface(
+                            title = null,
+                            onClose = null,
+                            keepsFocus = { true },
+                            modifier = Modifier.testTag("panel"),
+                        ) {}
+                    }
+                }
+            }
+        }
+        val bounds = rule.onNodeWithTag("panel").getUnclippedBoundsInRoot()
+        assertThat(bounds.width.value).isWithin(0.5f).of(288f)
+        assertThat(bounds.left.value).isAtLeast(0f)
     }
 }
