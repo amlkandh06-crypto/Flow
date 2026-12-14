@@ -81,6 +81,7 @@ room_dao	SyncPeerDao	main:data/local/AppDatabase.kt	DEFAULT_ONLY	-	Provided from
 room_dao	MusicGraphDao	main:data/local/AppDatabase.kt	CACHE	-	Provided from @ProfileDb; its caches live in each profile database.
 files_dir	downloads/	main:ui/screens/settings/downloads/DownloadSettingsViewModel.kt	DEVICE	-	Shows the internal download folder.
 files_dir	flow_crashes.log	main:utils/FlowCrashHandler.kt	DEVICE	-	Crash log.
+files_dir	tv-crash.txt	main:ui/tv/diagnostics/TvCrashWatch.kt	DEVICE	-	The TV build's last fatal exception, shown on the next launch.
 files_dir	cipher_cache/	main:utils/cipher/PlayerJsFetcher.kt	DEVICE	-	Player JS.
 files_dir	lyrics/	main:data/lyrics/LyricsCacheManager.kt	DEVICE	-	Lyrics are content, not personal.
 files_dir	offline_subtitles/	main:data/video/OfflineSubtitleStore.kt	DEVICE	-	Subtitles of downloads.
