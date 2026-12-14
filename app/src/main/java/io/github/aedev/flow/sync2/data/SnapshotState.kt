@@ -15,10 +15,19 @@ data class SnapshotRow(
 
 @Dao
 interface SnapshotDao {
-    /** Counts merged or uploaded batch bytes toward the next snapshot; the first call starts the link's age. */
+    /**
+     * Counts merged or uploaded batch bytes toward the next snapshot; the first call starts the link's age.
+     *
+     * Written as `INSERT OR REPLACE` over two subqueries rather than `ON CONFLICT ... DO UPDATE`, which
+     * needs SQLite 3.24: Android 8, 9 and 10 ship 3.22, and there every linked-devices sync ended in
+     * `near "ON": syntax error` and a retry that never stopped (#2674, reported on an Android 9 TV). The
+     * row has these three columns and no relation, so replacing it drops nothing else; a column added
+     * here has to be added to this statement too.
+     */
     @Query(
-        "INSERT INTO snapshots (link, writtenMs, mergedBytes) VALUES (:link, :nowMs, :bytes) " +
-            "ON CONFLICT (link) DO UPDATE SET mergedBytes = mergedBytes + excluded.mergedBytes",
+        "INSERT OR REPLACE INTO snapshots (link, writtenMs, mergedBytes) VALUES (:link, " +
+            "COALESCE((SELECT writtenMs FROM snapshots WHERE link = :link), :nowMs), " +
+            "COALESCE((SELECT mergedBytes FROM snapshots WHERE link = :link), 0) + :bytes)",
     )
     suspend fun noteMerged(
         link: String,
