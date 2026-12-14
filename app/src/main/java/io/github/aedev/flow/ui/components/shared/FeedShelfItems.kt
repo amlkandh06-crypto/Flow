@@ -56,9 +56,13 @@ import io.github.aedev.flow.ui.components.PlaylistCardLayout
 import io.github.aedev.flow.ui.components.feedCardsFormGrid
 import io.github.aedev.flow.ui.components.feedShelfPreviewCount
 import io.github.aedev.flow.ui.components.rememberFeedGridLayout
+import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.card.MediaVideoCard
+import io.github.aedev.flow.ui.components.shared.card.VideoCardDefaults
 import io.github.aedev.flow.ui.components.shared.card.VideoCardDensity
 import io.github.aedev.flow.ui.components.shared.card.VideoCardLayout
+import io.github.aedev.flow.ui.tv.components.TvPosterCard
+import io.github.aedev.flow.utils.formatDuration
 
 @Composable
 internal fun ShelfItem(
@@ -137,7 +141,21 @@ private fun ShelfVideoCard(
     showChannelInfo: Boolean,
     onClick: () -> Unit,
 ) {
-    if (gridCard) {
+    if (gridCard && LocalDpadNavigation.current) {
+        // A television draws the shelf card it already knows: same artwork, same two-line title, same
+        // white focus ring as the home shelves, and it fills its grid cell instead of a fixed width.
+        TvPosterCard(
+            videoId = video.id,
+            title = video.title,
+            thumbnailModel = video.thumbnailUrl,
+            channelName = if (showChannelInfo) video.channelName else "",
+            badge = formatDuration(video.duration),
+            onClick = onClick,
+            // The grid cell insets its card, so neighbours keep the same gutter the phone card leaves.
+            modifier = Modifier.padding(horizontal = VideoCardDefaults.Inset),
+            width = null,
+        )
+    } else if (gridCard) {
         MediaVideoCard(
             video = video,
             showChannel = showChannelInfo,

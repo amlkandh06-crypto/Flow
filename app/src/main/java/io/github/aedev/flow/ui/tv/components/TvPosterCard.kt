@@ -56,7 +56,7 @@ fun TvPosterCard(
     channelName: String = "",
     badge: String? = null,
     progress: Float? = null,
-    width: Dp = LocalTvDimens.current.shelfCardWidth,
+    width: Dp? = LocalTvDimens.current.shelfCardWidth,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -67,7 +67,7 @@ fun TvPosterCard(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier =
             modifier
-                .width(width)
+                .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
                 .focusLift(interaction, FocusLiftDefaults.CARD_SCALE)
                 .then(if (focused) Modifier.border(RingWidth, Color.White, CardShape) else Modifier),
     ) {

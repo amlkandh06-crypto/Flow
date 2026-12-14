@@ -8,10 +8,13 @@ import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import io.github.aedev.flow.data.local.HomeFeedColumns
 import io.github.aedev.flow.data.local.VideoCardStyle
+import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.card.LocalVideoCardPreferences
 import io.github.aedev.flow.ui.components.shared.card.VideoCardDefaults
 import io.github.aedev.flow.ui.components.shared.card.VideoCardDensity
 import io.github.aedev.flow.ui.theme.Dimensions
+import io.github.aedev.flow.ui.tv.theme.LocalTvDimens
+import io.github.aedev.flow.ui.tv.theme.TvDimens
 
 /**
  * Narrowest a grid cell may be before the grid drops a column: a 260 dp card plus the 12 dp gutter
@@ -159,7 +162,46 @@ fun rememberFeedGridLayout(
     maxAutoColumns: Int = FEED_MAX_AUTO_COLUMNS,
     minCellWidth: Dp = FeedCardMinWidth,
     cardStyle: VideoCardStyle = LocalVideoCardPreferences.current.cardStyle,
-): FeedGridLayout =
-    remember(maxWidth, columnPreference, maxAutoColumns, minCellWidth, cardStyle) {
-        feedGridLayoutFor(maxWidth, columnPreference, maxAutoColumns, minCellWidth, cardStyle)
+): FeedGridLayout {
+    // A television decides its own grid: the columns its canvas fits at a readable card size, and the
+    // row gap that keeps a focused card's lift clear of the row above. The phone's column preference
+    // and density are not consulted, because a phone's four columns are unreadable from a sofa.
+    val onTv = LocalDpadNavigation.current
+    val tvDimens = LocalTvDimens.current
+    return remember(maxWidth, columnPreference, maxAutoColumns, minCellWidth, cardStyle, onTv, tvDimens) {
+        if (onTv) {
+            tvFeedGridLayoutFor(
+                maxWidth,
+                tvDimens,
+                cardStyle,
+            )
+        } else {
+            feedGridLayoutFor(maxWidth, columnPreference, maxAutoColumns, minCellWidth, cardStyle)
+        }
     }
+}
+
+/** The grid a TV draws: [TvDimens.feedMaxColumns] columns inside the safe area, rows apart by the shelf gap. */
+private fun tvFeedGridLayoutFor(
+    maxWidth: Dp,
+    dimens: TvDimens,
+    cardStyle: VideoCardStyle,
+): FeedGridLayout {
+    val columns = dimens.feedMaxColumns.coerceAtLeast(2)
+    val cardInset = VideoCardDefaults.Inset
+    val contentPadding = dimens.insetBeyond(cardInset)
+    val availableWidth = (maxWidth - contentPadding * 2).coerceAtLeast(0.dp)
+    return FeedGridLayout(
+        cells = GridCells.Fixed(columns),
+        columns = columns,
+        contentPadding = contentPadding,
+        cardSpacing = dimens.shelfRowGap,
+        isCompact = false,
+        cardWidth = availableWidth / columns,
+        dense = false,
+        cardInset = cardInset,
+        thumbnailWidth = availableWidth / columns - cardInset * 2,
+        listContentPadding = contentPadding,
+        cardStyle = cardStyle,
+    )
+}
