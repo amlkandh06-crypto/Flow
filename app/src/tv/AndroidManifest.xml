@@ -20,6 +20,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application>
+        <!-- The launcher's Watch Next row reads preview programs from this provider. replace keeps it
+             single whether the library's own manifest already declares it or not. -->
+        <provider
+            android:name="androidx.tvprovider.media.tv.TvContentProvider"
+            android:authorities="${applicationId}.tvprovider"
+            android:exported="true"
+            tools:node="replace" />
         <activity-alias android:name=".IconFlowRed" tools:node="remove" />
         <activity-alias android:name=".IconFlowLight" tools:node="remove" />
         <activity-alias android:name=".IconFlowPlay" tools:node="remove" />

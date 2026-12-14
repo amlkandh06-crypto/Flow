@@ -369,6 +369,8 @@ dependencies {
     implementation(libs.coil.gif)
     implementation(libs.coil.network.okhttp)
     implementation("androidx.palette:palette-ktx:1.0.0")
+    // The TV launcher's Watch Next row: preview channels and programs the launcher reads.
+    implementation(libs.androidx.tvprovider)
 
     // --- Dependency Injection ---
     implementation(libs.hilt.android)

@@ -38,6 +38,8 @@ brotli = "0.1.2"
 desugarJdkLibs = "2.1.5"
 mockk = "1.14.11"
 truth = "1.4.5"
+# Preview channels and programs: the TV launcher's Watch Next row.
+tvprovider = "1.0.0"
 icu4j = "77.1"
 turbine = "1.2.1"
 core-splashscreen = "1.2.0"
@@ -74,6 +76,7 @@ androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lif
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycle" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
+androidx-tvprovider = { group = "androidx.tvprovider", name = "tvprovider", version.ref = "tvprovider" }
 androidx-biometric-compose = { group = "androidx.biometric", name = "biometric-compose", version.ref = "biometric" }
 androidx-window = { group = "androidx.window", name = "window", version.ref = "androidxWindow" }
 androidx-window-core = { group = "androidx.window", name = "window-core", version.ref = "androidxWindow" }

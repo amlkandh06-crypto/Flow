@@ -4192,6 +4192,8 @@
     <string name="interface_mode_tv_summary">Always use the remote-friendly television interface</string>
     <string name="tv_player_queue">Queue</string>
     <string name="tv_remote_guide_title">Remote &amp; keypad guide</string>
+    <string name="tv_watch_next_channel">Continue watching</string>
+    <string name="tv_watch_next_channel_description">What you started on this TV</string>
     <string name="tv_remote_guide_subtitle">A quick reference for navigating Flow from the couch</string>
     <string name="tv_guide_navigation_title">Navigation</string>
     <string name="tv_guide_search_title">Search &amp; browse</string>

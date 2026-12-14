@@ -45,6 +45,7 @@ import io.github.aedev.flow.ui.tv.music.TvMusicNowPlaying
 import io.github.aedev.flow.ui.tv.navigation.TvMediaNavigator
 import io.github.aedev.flow.ui.tv.player.TvPlayerScreen
 import io.github.aedev.flow.ui.tv.theme.FlowTvTheme
+import io.github.aedev.flow.ui.tv.watchnext.TvWatchNextViewModel
 import kotlinx.coroutines.flow.first
 
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -64,6 +65,9 @@ fun FlowTvApp(
     val navigation by shellViewModel.navigation.collectAsStateWithLifecycle()
     val navController = rememberNavController()
     val activeVideo by GlobalPlayerState.currentVideo.collectAsStateWithLifecycle()
+    // The launcher's Watch Next row follows whatever this TV starts playing.
+    val watchNext: TvWatchNextViewModel = hiltViewModel(activity)
+    LaunchedEffect(activeVideo?.id) { activeVideo?.let(watchNext::onPlaying) }
     val activeMusicTrack by EnhancedMusicPlayerManager.currentTrack.collectAsStateWithLifecycle()
     val musicPlayerState by EnhancedMusicPlayerManager.playerState.collectAsStateWithLifecycle()
     var musicExpanded by rememberSaveable { mutableStateOf(false) }
