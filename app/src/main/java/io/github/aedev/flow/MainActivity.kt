@@ -3,6 +3,8 @@ package io.github.aedev.flow
 import android.app.PictureInPictureUiState
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -10,6 +12,10 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.Menu
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -54,6 +60,7 @@ import io.github.aedev.flow.ui.startup.ThemeSettings
 import io.github.aedev.flow.ui.startup.themeSettings
 import io.github.aedev.flow.utils.AppLanguageManager
 import io.github.aedev.flow.utils.FlowCrashHandler
+import io.github.aedev.flow.utils.TvStartupReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -155,9 +162,21 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        splashController.install(installSplashScreen())
+        val splash = installSplashScreen()
+        if (BuildConfig.TV_ONLY) TvStartupReport.mark("activity:onCreate")
+        splashController.install(splash)
 
         super.onCreate(savedInstanceState)
+        // A television that opened and closed gives no log. If the last launch never reached its
+        // first frame, its trail and crash are on disk: show them before anything else can fail.
+        if (BuildConfig.TV_ONLY) {
+            val report = TvStartupReport.pending(this)
+            if (report != null) {
+                splash.setKeepOnScreenCondition { false }
+                showStartupReport(report)
+                return
+            }
+        }
         DiscordPresenceRuntime.attachActivity(this)
 
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
@@ -183,7 +202,16 @@ class MainActivity : ComponentActivity() {
 
         // Player setup reads DataStore and opens the media cache index, so it runs off the main
         // thread and settles after the first frame instead of blocking onCreate.
-        lifecycleScope.launch { GlobalPlayerState.initializeAsync(applicationContext) }
+        lifecycleScope.launch {
+            try {
+                GlobalPlayerState.initializeAsync(applicationContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("MainActivity", "player state init failed", e)
+                TvStartupReport.mark("init:player-state failed ${e.javaClass.simpleName}")
+            }
+        }
         // A video another linked device handed over opens as a tapped link would, after any unlock.
         lifecycleScope.launch {
             localPlayback.get().openVideo.collectLatest {
@@ -199,7 +227,14 @@ class MainActivity : ComponentActivity() {
 
         // Initialize Neuro Engine (Recommendation System)
         lifecycleScope.launch(Dispatchers.IO) {
-            FlowNeuroEngine.initialize(applicationContext)
+            try {
+                FlowNeuroEngine.initialize(applicationContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("MainActivity", "recommendation engine init failed", e)
+                TvStartupReport.mark("init:neuro failed ${e.javaClass.simpleName}")
+            }
         }
 
         val dataManager = LocalDataManager(applicationContext)
@@ -224,6 +259,7 @@ class MainActivity : ComponentActivity() {
         val storedTheme = MutableStateFlow<ThemeSettings?>(null)
         lifecycleScope.launch { dataManager.themeSettings(appFontPreferences).collect { storedTheme.value = it } }
 
+        if (BuildConfig.TV_ONLY) TvStartupReport.mark("activity:setContent")
         setContent {
             CompositionLocalProvider(LocalHardwareKeyboard provides hardwareKeyboard, LocalTextTranslator provides textTranslator) {
                 FlowRoot(
@@ -240,6 +276,47 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+        if (BuildConfig.TV_ONLY) {
+            // The launch got as far as drawing: this one counts, so the trail stops being reported.
+            window.decorView.viewTreeObserver.addOnPreDrawListener(
+                object : ViewTreeObserver.OnPreDrawListener {
+                    override fun onPreDraw(): Boolean {
+                        window.decorView.viewTreeObserver.removeOnPreDrawListener(this)
+                        TvStartupReport.mark("activity:first-frame")
+                        TvStartupReport.clear(this@MainActivity)
+                        return true
+                    }
+                },
+            )
+        }
+    }
+
+    /** The TV build's startup report: plain framework views, so it draws even when Compose cannot. */
+    private fun showStartupReport(report: String) {
+        val text =
+            TextView(this).apply {
+                setText(report)
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                setPadding(48, 48, 48, 48)
+                typeface = Typeface.MONOSPACE
+            }
+        val scroll =
+            ScrollView(this).apply {
+                setBackgroundColor(Color.BLACK)
+                addView(
+                    text,
+                    ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+                isFocusableInTouchMode = true
+                requestFocus()
+                setOnKeyListener { _, _, _ ->
+                    TvStartupReport.clear(this@MainActivity)
+                    recreate()
+                    true
+                }
+            }
+        setContentView(scroll)
     }
 
     override fun onStart() {

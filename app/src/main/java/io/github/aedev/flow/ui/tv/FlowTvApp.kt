@@ -48,6 +48,7 @@ import io.github.aedev.flow.ui.tv.navigation.TvMediaNavigator
 import io.github.aedev.flow.ui.tv.player.TvPlayerScreen
 import io.github.aedev.flow.ui.tv.theme.FlowTvTheme
 import io.github.aedev.flow.ui.tv.watchnext.TvWatchNextViewModel
+import io.github.aedev.flow.utils.TvStartupReport
 import kotlinx.coroutines.flow.first
 
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -63,8 +64,13 @@ fun FlowTvApp(
     // context was not the activity itself: a launch that opens and closes with nothing on screen.
     // The owner is resolved safely instead, and if neither the window nor the composition offers one
     // the root draws nothing rather than dying.
+    LaunchedEffect(Unit) { TvStartupReport.mark("tv:root composed") }
     val storeOwner: ViewModelStoreOwner =
-        (context as? ComponentActivity) ?: LocalViewModelStoreOwner.current ?: return
+        (context as? ComponentActivity) ?: LocalViewModelStoreOwner.current
+            ?: run {
+                TvStartupReport.mark("tv:root found no ViewModelStoreOwner and drew nothing")
+                return
+            }
     val homeViewModel: HomeViewModel = hiltViewModel(storeOwner)
     val playerViewModel: VideoPlayerViewModel = hiltViewModel(storeOwner)
     val musicPlayerViewModel: MusicPlayerViewModel = hiltViewModel(storeOwner)

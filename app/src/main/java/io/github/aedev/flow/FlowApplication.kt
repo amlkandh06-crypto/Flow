@@ -55,6 +55,7 @@ import io.github.aedev.flow.utils.AppLanguageManager
 import io.github.aedev.flow.utils.FlowCrashHandler
 import io.github.aedev.flow.utils.NetworkState
 import io.github.aedev.flow.utils.PerformanceDispatcher
+import io.github.aedev.flow.utils.TvStartupReport
 import io.github.aedev.flow.utils.cipher.PipePipeNsigDecoder
 import io.github.aedev.flow.utils.contentYouTubeLocale
 import io.github.aedev.flow.utils.potoken.VisitorIdentityStore
@@ -165,6 +166,10 @@ class FlowApplication :
         // Before anything else in the TV build: if this process dies, its last exception is written
         // down and shown on the next launch, because a television gives us no log.
         if (BuildConfig.TV_ONLY) TvCrashWatch.install(this)
+        if (BuildConfig.TV_ONLY) {
+            TvStartupReport.attach(this)
+            TvStartupReport.mark("application:onCreate")
+        }
         ProfileWebView.applySuffix(this)
         super.onCreate()
         // A sheet re-anchored mid-animation (a menu that became shorter than half the window) throws

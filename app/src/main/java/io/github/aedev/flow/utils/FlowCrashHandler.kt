@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Debug
 import android.util.Log
 import androidx.core.content.pm.PackageInfoCompat
+import io.github.aedev.flow.BuildConfig
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -111,6 +112,9 @@ class FlowCrashHandler private constructor(
                     nativeMb = Debug.getNativeHeapAllocatedSize() / 1024 / 1024,
                 )
             synchronized(breadcrumbs) { breadcrumbs.record(entry, MAX_BREADCRUMBS) }
+            // The TV build keeps its trail on disk: a television that dies before the first frame
+            // has no logcat, and these lines are what the next launch shows on screen.
+            if (BuildConfig.TV_ONLY) TvStartupReport.mark("$phase $detail")
         }
     }
 
