@@ -66,13 +66,21 @@ internal class StartupWarmups(
         )
     }
 
+    /**
+     * Every warm-up is optional: each one saves the first video a round trip, and nothing the app
+     * shows depends on it. A failure is logged and dropped rather than thrown, because an exception in
+     * one of these launches ends the process, and a television is where that is most likely to happen:
+     * a box can ship without the WebView package, whose absence arrives as an Error, not an Exception.
+     */
     private fun run() {
-        scope.launch { afterFirstActivity() }
+        scope.launch { runCatching { afterFirstActivity() }.onFailure { Log.w(TAG, "startup work failed: $it") } }
         scope.launch {
-            proxyApplied.await()
-            // Resolving the remote n-decoder player id is a round trip the first video would
-            // otherwise pay on its path to first frame; it is persisted for 24 h.
-            PipePipeNsigDecoder.warmUp()
+            runCatching {
+                proxyApplied.await()
+                // Resolving the remote n-decoder player id is a round trip the first video would
+                // otherwise pay on its path to first frame; it is persisted for 24 h.
+                PipePipeNsigDecoder.warmUp()
+            }.onFailure { Log.w(TAG, "n-decoder warm-up failed: $it") }
         }
         scope.launch {
             identityRestored.await()
@@ -84,13 +92,10 @@ internal class StartupWarmups(
                     .onSuccess { data -> if (!data.isNullOrEmpty()) YouTube.visitorData = data }
                     .onFailure { e -> Log.w(TAG, "visitorData fetch failed: ${e.message}") }
             }
-            try {
-                WebPoTokenSession.prewarm()
-            } catch (e: Exception) {
-                Log.w(TAG, "WebPoTokenSession prewarm failed: ${e.message}")
-            }
-            // A cold player script is a 3 MB download the first web-client extraction would wait on.
-            CipherDeobfuscator.ensureSignatureTimestamp()
+            runCatching { WebPoTokenSession.prewarm() }
+                .onFailure { Log.w(TAG, "WebPoTokenSession prewarm failed: $it") }
+            runCatching { CipherDeobfuscator.ensureSignatureTimestamp() }
+                .onFailure { Log.w(TAG, "player script warm-up failed: $it") }
         }
     }
 
