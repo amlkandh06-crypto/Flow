@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The TV-only package's manifest: the leanback launcher is the only entry.
+    The TV-only package's manifest: the leanback launcher is the only entry, and the phone's own
+    surfaces are not declared at all.
 
-    The shared manifest carries one launcher alias per icon variant, all of them in the phone's
-    LAUNCHER category, and Flow's icon picker switches between them. A package meant for the
-    ten-foot screen has no phone entry, so every one of those aliases is removed here, and
-    AppIconController leaves the launcher alone in this build.
+    Launcher aliases: the shared manifest carries one alias per icon variant, all in the phone's
+    LAUNCHER category, and Flow's icon picker switches between them. A package for the ten-foot
+    screen has no phone entry, so every alias is removed here and AppIconController leaves the
+    launcher alone in this build.
+
+    Widgets: a leanback launcher hosts no app widgets, so none of the ten providers is declared and
+    the config activity they open goes with them. The widget code stays in the shared source set
+    because the TV path compiles against the same module; with no provider declared nothing can
+    instantiate it, and resource shrinking drops its layouts and previews.
 
     leanback stays optional on purpose: some AOSP TV boxes do not declare
     android.software.leanback, and requiring it would make this APK refuse to install on them.
@@ -31,5 +37,16 @@
         <activity-alias android:name=".IconExpressiveCookie" tools:node="remove" />
         <activity-alias android:name=".IconExpressiveOval" tools:node="remove" />
         <activity-alias android:name=".IconExpressivePill" tools:node="remove" />
+        <receiver android:name=".widget.core.action.WidgetPlaybackReceiver" tools:node="remove" />
+        <receiver android:name=".widget.nowplaying.NowPlayingWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.turntable.TurntableWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.quickactions.QuickActionsWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.recognize.RecognizeWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.recent.RecentlyPlayedWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.onrepeat.OnRepeatWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.playlist.PlaylistWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.week.WeekWidgetReceiver" tools:node="remove" />
+        <receiver android:name=".widget.downloads.DownloadsWidgetReceiver" tools:node="remove" />
+        <activity android:name=".widget.config.WidgetConfigActivity" tools:node="remove" />
     </application>
 </manifest>
