@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.ComponentEnabledSetting
 import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.data.local.PlayerPreferences
 import io.github.aedev.flow.util.AppIcons
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,8 @@ class AppIconController
          * the app without an entry. From Android 13 the whole switch is one atomic call.
          */
         suspend fun apply(suffix: String) {
+            // The TV-only build removes every launcher alias, so there is nothing to switch.
+            if (BuildConfig.TV_ONLY) return
             require(suffix in AppIcons.ALL_SUFFIXES) { "Unknown launcher alias $suffix" }
             withContext(Dispatchers.IO) {
                 val states =
@@ -75,6 +78,7 @@ class AppIconController
          * when an update drops the alias a user had picked: the default stays explicitly disabled.
          */
         suspend fun repair() {
+            if (BuildConfig.TV_ONLY) return
             val hasLauncherEntry =
                 withContext(Dispatchers.IO) {
                     val packageManager = context.packageManager

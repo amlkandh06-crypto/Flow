@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The TV-only package's manifest: the leanback launcher is the only entry.
+
+    The shared manifest carries one launcher alias per icon variant, all of them in the phone's
+    LAUNCHER category, and Flow's icon picker switches between them. A package meant for the
+    ten-foot screen has no phone entry, so every one of those aliases is removed here, and
+    AppIconController leaves the launcher alone in this build.
+
+    leanback stays optional on purpose: some AOSP TV boxes do not declare
+    android.software.leanback, and requiring it would make this APK refuse to install on them.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <activity-alias android:name=".IconFlowRed" tools:node="remove" />
+        <activity-alias android:name=".IconFlowLight" tools:node="remove" />
+        <activity-alias android:name=".IconFlowPlay" tools:node="remove" />
+        <activity-alias android:name=".IconAmoled" tools:node="remove" />
+        <activity-alias android:name=".IconMonochrome" tools:node="remove" />
+        <activity-alias android:name=".IconGhost" tools:node="remove" />
+        <activity-alias android:name=".IconDynamic" tools:node="remove" />
+        <activity-alias android:name=".IconMaterialSky" tools:node="remove" />
+        <activity-alias android:name=".IconMaterialMint" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveScallop" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveSegmented" tools:node="remove" />
+        <activity-alias android:name=".IconExpressivePlay" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveSky" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveMint" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveCookie" tools:node="remove" />
+        <activity-alias android:name=".IconExpressiveOval" tools:node="remove" />
+        <activity-alias android:name=".IconExpressivePill" tools:node="remove" />
+    </application>
+</manifest>

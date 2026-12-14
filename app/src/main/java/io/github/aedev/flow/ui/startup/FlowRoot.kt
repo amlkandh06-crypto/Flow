@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.applock.AppLock
 import io.github.aedev.flow.data.contentfilter.aislist.AiListRepository
 import io.github.aedev.flow.data.local.AppUiModePreferences
@@ -93,7 +94,8 @@ internal fun FlowRoot(
         remember(configuration.uiMode, context) {
             DeviceFormFactorDetector.detect(context)
         }
-    val appUiRoot = appUiMode.resolve(deviceFormFactor)
+    // A TV-only build has one UI root, whatever the device reports and whatever the saved mode says.
+    val appUiRoot = if (BuildConfig.TV_ONLY) AppUiRoot.TV else appUiMode.resolve(deviceFormFactor)
     SideEffect { onUiRoot(appUiRoot) }
 
     // Check for a crash that happened last session.

@@ -58,6 +58,9 @@ jobs:
         continue-on-error: true
         run: ./gradlew :app:assembleGithubNightly --build-cache --stacktrace
 
+      - name: Build TV-only nightly APK
+        run: ./gradlew :app:assembleTvNightly --build-cache --stacktrace
+
       - name: Collect APKs
         if: ${{ always() }}
         run: |

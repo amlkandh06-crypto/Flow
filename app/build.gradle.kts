@@ -102,11 +102,22 @@ android {
             dimension = "version"
             isDefault = true
             buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+            buildConfigField("Boolean", "TV_ONLY", "false")
             buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1526515771021328514\"")
         }
         create("foss") {
             dimension = "version"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("Boolean", "TV_ONLY", "false")
+        }
+        // The TV-only package: its own application id so it installs beside the shared app, no
+        // in-app updater (that one would offer the phone APK), and the leanback launcher as its only
+        // entry, which src/tv removes the phone's launcher aliases for.
+        create("tv") {
+            dimension = "version"
+            applicationId = "io.github.aedev.flow.tv"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("Boolean", "TV_ONLY", "true")
         }
     }
 
@@ -198,6 +209,10 @@ android {
 
     sourceSets {
         getByName("androidTest").assets.directories.add("$projectDir/schemas")
+        // The TV-only package wants the foss flavour's two flavour-specific classes: no in-app
+        // updater and no Discord presence, which is exactly right for a ten-foot build. Reusing them
+        // keeps one copy instead of duplicating both files into src/tv.
+        getByName("tv").java.srcDir("src/foss/java")
     }
 
     compileOptions {
