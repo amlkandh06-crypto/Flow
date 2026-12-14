@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.aedev.flow.ui.components.shared.FlowPresentedSheet
 import io.github.aedev.flow.ui.components.shared.FlowSheetHeader
 import io.github.aedev.flow.ui.components.shared.rememberFlowSheetState
 
@@ -48,11 +49,7 @@ fun <T> SettingsPreviewSheet(
     subtitle: String? = null,
     preview: @Composable (T) -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    FlowPresentedSheet(onDismiss = onDismiss) {
         FlowSheetHeader(title = title, subtitle = subtitle, onClose = onDismiss, showDragHandle = false)
         LazyColumn(
             contentPadding =

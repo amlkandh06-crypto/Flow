@@ -42,6 +42,7 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.CoverShape
 import io.github.aedev.flow.ui.components.musicplayer.mini.coverPolygon
 import io.github.aedev.flow.ui.components.musicplayer.mini.coverShapeLabel
+import io.github.aedev.flow.ui.components.shared.FlowPresentedSheet
 import io.github.aedev.flow.ui.components.shared.FlowSheetHeader
 import io.github.aedev.flow.ui.components.shared.rememberFlowSheetState
 
@@ -63,11 +64,7 @@ internal fun CoverShapeSheet(
     onDismiss: () -> Unit,
     keepTrackShape: Boolean = false,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    FlowPresentedSheet(onDismiss = onDismiss) {
         FlowSheetHeader(title = title, subtitle = subtitle, onClose = onDismiss, showDragHandle = false)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(CellMinWidth),

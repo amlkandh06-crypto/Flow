@@ -83,6 +83,7 @@ class BackupRulesTest {
             "playback_errors",
             "flow_file_tombstones",
             "music_home_cache_prefs",
+            "tv_display",
         )
 
     private fun includes(

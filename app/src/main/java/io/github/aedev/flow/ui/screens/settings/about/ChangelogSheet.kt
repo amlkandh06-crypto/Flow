@@ -57,6 +57,7 @@ import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.shared.FlowEmptyState
 import io.github.aedev.flow.ui.components.shared.FlowLoadingIndicator
+import io.github.aedev.flow.ui.components.shared.FlowPresentedSheet
 import io.github.aedev.flow.ui.components.shared.FlowSegmentedGap
 import io.github.aedev.flow.ui.components.shared.FlowSheetHeader
 import io.github.aedev.flow.ui.components.shared.flowSegmentShape
@@ -100,11 +101,7 @@ internal fun ChangelogSheet(onDismiss: () -> Unit) {
     val installed = remember { versionOf(BuildConfig.VERSION_NAME.substringBefore('-')) }
     var expanded by rememberSaveable { mutableStateOf<List<String>?>(null) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    FlowPresentedSheet(onDismiss = onDismiss) {
         FlowSheetHeader(
             title = stringResource(R.string.about_changelog),
             subtitle = stringResource(R.string.whats_new_in_flow),

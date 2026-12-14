@@ -86,11 +86,7 @@ fun CollectionCoverSheet(
                 onDismiss()
             }
         }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    FlowPresentedSheet(onDismiss = onDismiss) {
         FlowSheetHeader(
             title = if (pickingEntry) labels.fromEntries else stringResource(R.string.playlist_cover),
             onClose = null,

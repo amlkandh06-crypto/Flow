@@ -77,7 +77,14 @@ class SettingsIndexTest {
     @Test
     fun `a phone reaches every option but the TV-only ones`() {
         val unreachable = all.filterNot { DestinationIndex.isReachable(it, tv = false) }
-        assertEquals(listOf(DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE), ProfilesIndex.askWhosWatching), unreachable)
+        assertEquals(
+            listOf(
+                DestinationIndex.entry(SettingsDestination.REMOTE_GUIDE),
+                DestinationIndex.entry(SettingsDestination.TV_DISPLAY),
+                ProfilesIndex.askWhosWatching,
+            ),
+            unreachable,
+        )
     }
 
     @Test

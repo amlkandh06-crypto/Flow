@@ -35,6 +35,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.aedev.flow.ui.components.shared.FlowPresentedSheet
 import io.github.aedev.flow.ui.components.shared.FlowSheetHeader
 import io.github.aedev.flow.ui.components.shared.FlowSwitch
 import io.github.aedev.flow.ui.components.shared.rememberFlowSheetState
@@ -82,11 +83,7 @@ internal fun <T : Enum<T>> PlayerButtonsSheet(
     }
     val unused = all.filter { it !in order }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberFlowSheetState(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    FlowPresentedSheet(onDismiss = onDismiss) {
         FlowSheetHeader(
             title = title,
             subtitle = subtitle,

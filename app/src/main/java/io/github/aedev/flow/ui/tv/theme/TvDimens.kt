@@ -78,7 +78,12 @@ data class TvDimens(
             if (!widthDp.isFinite() || !heightDp.isFinite() || widthDp <= 0f || heightDp <= 0f) return TvDimens()
             // A panel that overscans past the assumed 5% takes a wider share; the clamps widen with
             // it, or a 4K set would sit on the cap and the setting would do nothing there.
-            val scale = if (safeAreaScale.isFinite()) safeAreaScale.coerceIn(MIN_SAFE_AREA_SCALE, MAX_SAFE_AREA_SCALE) else 1f
+            val scale =
+                if (safeAreaScale.isFinite() && safeAreaScale > 0f) {
+                    safeAreaScale.coerceIn(MIN_SAFE_AREA_SCALE, MAX_SAFE_AREA_SCALE)
+                } else {
+                    1f
+                }
             val overscanHorizontal =
                 (widthDp * SAFE_AREA_FRACTION * scale)
                     .coerceIn(OVERSCAN_HORIZONTAL_MIN_DP * scale, OVERSCAN_HORIZONTAL_MAX_DP * scale)

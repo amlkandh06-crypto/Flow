@@ -1,9 +1,9 @@
 name: TV overhaul build
 
-# The TV and screen-size pass on its own, so a change here can be built and installed without
-# waiting for the four-job CI matrix. The nightly build type is release-grade (R8, resource
-# shrinking) and, without the nightly keystore on a fork, is signed with the debug key so it
-# installs; the debug build type sits beside it under its own application id.
+# The TV package only: the tv flavour is the deliverable, so this workflow builds and tests that
+# variant alone. The nightly build type is release-grade (R8, resource shrinking) and, without the
+# nightly keystore on a fork, is signed with the debug key so it installs; the tv debug build sits
+# beside it under its own application id for diagnosis.
 on:
   workflow_dispatch:
   push:
@@ -49,16 +49,12 @@ jobs:
         run: ./gradlew spotlessCheck --build-cache --stacktrace
 
       - name: Unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest --build-cache --stacktrace
+        run: ./gradlew :app:testTvDebugUnitTest --build-cache --stacktrace
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleGithubDebug --build-cache --stacktrace
+      - name: Build TV debug APK
+        run: ./gradlew :app:assembleTvDebug --build-cache --stacktrace
 
-      - name: Build nightly APK
-        continue-on-error: true
-        run: ./gradlew :app:assembleGithubNightly --build-cache --stacktrace
-
-      - name: Build TV-only nightly APK
+      - name: Build TV nightly APK
         run: ./gradlew :app:assembleTvNightly --build-cache --stacktrace
 
       - name: Collect APKs
