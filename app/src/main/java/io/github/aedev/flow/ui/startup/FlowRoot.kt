@@ -170,24 +170,22 @@ internal fun FlowRoot(
                                         if (appUiRoot == AppUiRoot.TV) {
                                             SideEffect { splashController.contentReady = true }
                                             // A television gives us no log, so the TV root reports on the
-                                            // glass: the previous launch's fatal exception if there was one,
-                                            // and anything this composition throws instead of dying.
+                                            // glass: if the previous launch died, its exception becomes the
+                                            // whole screen instead of a window that opens and closes.
+                                            // Composition cannot be wrapped - the Compose compiler rejects
+                                            // try/catch and runCatching around composable calls - so the
+                                            // recording in TvCrashWatch is what carries a failure here.
                                             val tvCrash = remember { TvCrashWatch.take(applicationContext) }
                                             if (tvCrash != null) {
                                                 TvCrashScreen(tvCrash)
                                             } else {
-                                                try {
-                                                    TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
-                                                        FlowTvApp(
-                                                            deeplinkVideoId = deeplinkVideoId,
-                                                            isShort = isDeeplinkShort,
-                                                            onDeeplinkConsumed = links::consumeVideo,
-                                                            startSettings = startSettings,
-                                                        )
-                                                    }
-                                                } catch (error: Throwable) {
-                                                    SideEffect { TvCrashWatch.record(applicationContext, error) }
-                                                    TvCrashScreen(error.stackTraceToString())
+                                                TvProfileGate(hasLink = deeplinkVideoId != null) { startSettings ->
+                                                    FlowTvApp(
+                                                        deeplinkVideoId = deeplinkVideoId,
+                                                        isShort = isDeeplinkShort,
+                                                        onDeeplinkConsumed = links::consumeVideo,
+                                                        startSettings = startSettings,
+                                                    )
                                                 }
                                             }
                                         } else {
