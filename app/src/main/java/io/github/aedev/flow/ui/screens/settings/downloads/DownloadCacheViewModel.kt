@@ -20,8 +20,8 @@ class DownloadCacheViewModel
         private val preferences: PlayerPreferences,
         private val repository: MediaCacheRepository,
     ) : SettingsViewModel() {
-        val videoLimitMb = preferences.mediaCacheSizeMb.asState(MediaCacheSizes.DEFAULT_MEDIA_MB)
-        val songLimitMb = preferences.musicCacheSizeMb.asState(MediaCacheSizes.DEFAULT_MEDIA_MB)
+        val videoLimitMb = preferences.mediaCacheSizeMb.asState(MediaCacheSizes.DEFAULT_MEDIA_MB_FOR_BUILD)
+        val songLimitMb = preferences.musicCacheSizeMb.asState(MediaCacheSizes.DEFAULT_MEDIA_MB_FOR_BUILD)
         val artworkLimitMb = preferences.artworkCacheSizeMb.asState(MediaCacheSizes.ARTWORK_AUTOMATIC_MB)
 
         private val measured = MutableStateFlow<MediaCacheUsage?>(null)

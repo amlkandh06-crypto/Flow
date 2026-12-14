@@ -4941,7 +4941,7 @@ class PlayerPreferences(
     val mediaCacheSizeMb: Flow<Int> =
         context.devicePreferencesDataStore.data
             .map { preferences ->
-                preferences[DeviceKeys.MEDIA_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB
+                preferences[DeviceKeys.MEDIA_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB_FOR_BUILD
             }
 
     suspend fun setMediaCacheSizeMb(sizeMb: Int) {
@@ -4953,7 +4953,7 @@ class PlayerPreferences(
     /** The song cache size in MB; 0 means unlimited. */
     val musicCacheSizeMb: Flow<Int> =
         context.devicePreferencesDataStore.data
-            .map { preferences -> preferences[DeviceKeys.MUSIC_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB }
+            .map { preferences -> preferences[DeviceKeys.MUSIC_CACHE_SIZE_MB] ?: MediaCacheSizes.DEFAULT_MEDIA_MB_FOR_BUILD }
 
     suspend fun setMusicCacheSizeMb(sizeMb: Int) {
         context.devicePreferencesDataStore.edit { preferences ->
