@@ -25,11 +25,17 @@ import androidx.compose.ui.unit.dp
 import io.github.aedev.flow.ui.components.shared.FlowBadgedTitle
 import io.github.aedev.flow.ui.components.shared.FlowConnectedToggleGroup
 import io.github.aedev.flow.ui.components.shared.FlowToggleOption
+import io.github.aedev.flow.ui.components.shared.LocalDpadNavigation
 import io.github.aedev.flow.ui.components.shared.dpadVerticalFocusExit
 
 private val ControlRowHorizontalPadding = 16.dp
 private val ControlRowVerticalPadding = 14.dp
 private val ControlRowSpacing = 12.dp
+
+/** A control read and pressed from a sofa gets the same room as the TV toggle groups inside it. */
+private val TvControlRowHorizontalPadding = 24.dp
+private val TvControlRowVerticalPadding = 20.dp
+private val TvControlRowSpacing = 16.dp
 private const val DISABLED_ALPHA = 0.4f
 
 /**
@@ -122,14 +128,18 @@ private fun SettingsControlRowFrame(
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
+    val onTv = LocalDpadNavigation.current
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                .padding(horizontal = ControlRowHorizontalPadding, vertical = ControlRowVerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(ControlRowSpacing),
+                .padding(
+                    horizontal = if (onTv) TvControlRowHorizontalPadding else ControlRowHorizontalPadding,
+                    vertical = if (onTv) TvControlRowVerticalPadding else ControlRowVerticalPadding,
+                ),
+        verticalArrangement = Arrangement.spacedBy(if (onTv) TvControlRowSpacing else ControlRowSpacing),
     ) {
         content()
     }
