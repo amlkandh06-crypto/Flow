@@ -34,6 +34,13 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
 
     <application>
+        <!-- Flow's own preview provider. The launcher reads the Watch Next row from this authority;
+             the class is ours because androidx.tvprovider ships the contract but not the provider. -->
+        <provider
+            android:name="io.github.aedev.flow.ui.tv.watchnext.TvWatchNextProvider"
+            android:authorities="${applicationId}.tvprovider"
+            android:exported="true"
+            android:grantUriPermissions="true" />
         <!--
             No tvprovider provider is declared here. androidx.tvprovider:1.0.0 does not ship the
             TvContentProvider class, so a manifest that names it makes the system fail the bind with

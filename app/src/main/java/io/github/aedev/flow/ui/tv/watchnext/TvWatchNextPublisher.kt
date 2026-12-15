@@ -49,6 +49,11 @@ class TvWatchNextPublisher
                             .apply { video.thumbnailUrl.takeIf { it.isNotBlank() }?.let { setPosterArtUri(Uri.parse(it)) } }
                             .setIntentUri(watchUri(video))
                             .setDurationMillis(video.duration.coerceAtLeast(0) * MILLIS_PER_SECOND_INT)
+                            // The launcher orders the row by this, and a card he watched a minute ago
+                            // belongs above one from last week. The resume point itself comes from
+                            // Flow's own progress store when the card opens the video.
+                            .setLastEngagementTimeMillis(System.currentTimeMillis())
+                            .setWeight(WEIGHT_FOR_PLAYED)
                             .build()
                     // Programs go straight to the provider: the helper publishes channels only, and
                     // the row itself is what the launcher reads.
@@ -97,5 +102,8 @@ class TvWatchNextPublisher
             const val CHANNEL_KEY = "channel_id"
             const val NO_PROGRAM = 0L
             const val MILLIS_PER_SECOND_INT = 1_000
+
+            /** Flow's own row sits above the launcher's other rows rather than below them. */
+            const val WEIGHT_FOR_PLAYED = 1
         }
     }
