@@ -46,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.aedev.flow.BuildConfig
 import io.github.aedev.flow.R
 import io.github.aedev.flow.data.local.AutoDownloadMode
 import io.github.aedev.flow.data.local.DownloadDialogStyle
@@ -247,14 +248,18 @@ internal fun DownloadSettingsScreen(
                 header = R.string.settings_section_storage_access,
                 footer = R.string.settings_storage_access_summary,
             ) {
-                nav(
-                    DownloadsIndex.allFilesAccess,
-                    value = allFilesLabel,
-                    icon = Icons.Outlined.FolderSpecial,
-                    enabled = !access.allFiles,
-                    showChevron = false,
-                    onClick = { context.openAllFilesAccess() },
-                )
+                // The TV build does not ask for all-files access, so the grant row would offer a
+                // permission the package does not declare and nothing would open.
+                if (!BuildConfig.TV_ONLY) {
+                    nav(
+                        DownloadsIndex.allFilesAccess,
+                        value = allFilesLabel,
+                        icon = Icons.Outlined.FolderSpecial,
+                        enabled = !access.allFiles,
+                        showChevron = false,
+                        onClick = { context.openAllFilesAccess() },
+                    )
+                }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     nav(
                         DownloadsIndex.videoAccess,

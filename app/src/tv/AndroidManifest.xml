@@ -25,6 +25,14 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:node="replace" />
     <uses-feature android:name="android.hardware.wifi" android:required="false" tools:node="replace" />
 
+    <!-- Two permissions the phone build needs and a television does not. All-files access is what a
+         download to the public Movies folder needs, and every destination below it in the chain is
+         writable without it; drawing over other apps is what the lock-screen player and picture-in-
+         picture need, and both return early when the grant is absent. Dropping them also keeps this
+         package off the permission list Play Protect reads a sideloaded build against. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+
     <application>
         <!--
             No tvprovider provider is declared here. androidx.tvprovider:1.0.0 does not ship the
