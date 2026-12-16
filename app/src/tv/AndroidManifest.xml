@@ -34,6 +34,18 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
 
     <application>
+        <!-- WorkManager's initializer opens its database before the application exists, so the TV
+             build starts WorkManager itself, inside a guard. Removing just this one initializer keeps
+             the others (emoji, lifecycle, profiles, okhttp) as they are. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                tools:node="remove" />
+        </provider>
+
         <!-- Flow's own preview provider. The launcher reads the Watch Next row from this authority;
              the class is ours because androidx.tvprovider ships the contract but not the provider. -->
         <provider

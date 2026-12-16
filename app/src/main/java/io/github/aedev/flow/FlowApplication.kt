@@ -5,6 +5,8 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.material3.ComposeMaterial3Flags
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -192,6 +194,18 @@ class FlowApplication :
         // AnchoredDraggableUninitializedException with this on; off, M3 places it a frame later (#2065).
         ComposeMaterial3Flags.isAnchoredDraggableComponentsStrictOffsetCheckEnabled = false
         appContext = applicationContext
+        // WorkManager's own start-up initializer opens its database before this method is reached,
+        // where a failure is a launch that dies with nothing recorded. The TV manifest removes that
+        // initializer, so it is started here instead, behind a guard: a database that will not open
+        // then costs background work rather than the app.
+        if (BuildConfig.TV_ONLY) {
+            try {
+                WorkManager.initialize(this, Configuration.Builder().build())
+            } catch (e: Exception) {
+                Log.e(TAG, "WorkManager could not start", e)
+                TvStartupReport.mark("application:workmanager failed ${e.javaClass.simpleName}")
+            }
+        }
         // A television has no log, so an exception in one of these would be an app that opens and
         // closes with nothing to read. Each one records its failure and the rest still start.
         startInstall("linked foreground") { linkedForeground.install() }
